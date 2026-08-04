@@ -1,7 +1,12 @@
 import BoardItem from '../component/board/boardItem.js';
 import Dialog from '../component/dialog/dialog.js';
 import Header from '../component/header/header.js';
-import { authCheck, prependChild, resolveImageUrl } from '../utils/function.js';
+import {
+    authCheck,
+    escapeHtml,
+    prependChild,
+    resolveImageUrl,
+} from '../utils/function.js';
 import { getPosts, searchPosts } from '../api/indexRequest.js';
 
 const DEFAULT_PROFILE_IMAGE = '/public/profile_default.svg';
@@ -16,11 +21,18 @@ let isEnd = false;
 let isProcessing = false;
 
 const updateSortVisibility = () => {
-    const sortRow = document.querySelector('#searchSortRow');
-    if (!sortRow) return;
     const isSearching = currentKeyword.trim().length > 0;
-    sortRow.classList.toggle('isHidden', !isSearching);
-    sortRow.setAttribute('aria-hidden', String(!isSearching));
+
+    const sortRow = document.querySelector('#searchSortRow');
+    if (sortRow) {
+        sortRow.classList.toggle('isHidden', !isSearching);
+        sortRow.setAttribute('aria-hidden', String(!isSearching));
+    }
+
+    // 검색 결과의 첫 항목은 대표작이 아니라 그냥 첫 번째 결과다.
+    // 전폭 리드 편집은 피드에서만 적용한다.
+    const boardList = document.querySelector('.boardList');
+    if (boardList) boardList.classList.toggle('isSearching', isSearching);
 };
 
 const getBoardItem = async (cursorValue = 0, sizeValue = ITEMS_PER_LOAD) => {
@@ -63,14 +75,45 @@ const setBoardItem = posts => {
     boardList.innerHTML += itemsHtml;
 };
 
+// 빈 화면은 다음 행동으로의 초대. 검색 결과 없음과 아직 아무것도 없음은 다른 상황이다.
 const setEmptyState = () => {
     const boardList = document.querySelector('.boardList');
     if (!boardList) return;
-    boardList.innerHTML = `
+
+    const keyword = currentKeyword.trim();
+
+    boardList.innerHTML = keyword
+        ? `
         <div class="emptyState">
-            아직 보여줄 사진이 없습니다. 첫 사진을 올려보세요.
+            <p>'${escapeHtml(keyword)}'에 해당하는 사진이 없습니다.<br />다른 검색어로 찾아보세요.</p>
+        </div>
+    `
+        : `
+        <div class="emptyState">
+            <p>아직 올라온 사진이 없습니다.</p>
+            <a href="/html/board-write.html">첫 사진 올리기</a>
         </div>
     `;
+};
+
+// 실패는 사과가 아니라 안내. 무엇이 안 됐고 무엇을 하면 되는지 말한다.
+const setErrorState = () => {
+    const boardList = document.querySelector('.boardList');
+    if (!boardList) return;
+
+    boardList.innerHTML = `
+        <div class="emptyState">
+            <p>사진을 불러오지 못했습니다.<br />네트워크 연결을 확인한 뒤 다시 시도해주세요.</p>
+            <button type="button" id="retryLoad">다시 시도</button>
+        </div>
+    `;
+
+    const retryButton = document.querySelector('#retryLoad');
+    if (retryButton) {
+        retryButton.addEventListener('click', () =>
+            loadBoardItems({ reset: true }),
+        );
+    }
 };
 
 const resetBoardList = () => {
@@ -107,7 +150,7 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         isEnd = !pagination.has_next;
     } catch (error) {
         console.error('Error fetching items:', error);
-        if (reset) setEmptyState();
+        if (reset) setErrorState();
         isEnd = true;
     } finally {
         isProcessing = false;
@@ -176,7 +219,7 @@ const init = async () => {
             DEFAULT_PROFILE_IMAGE,
         );
 
-        prependChild(document.body, Header('Leo Photos', 0, profileImageUrl));
+        prependChild(document.body, Header('', 0, profileImageUrl));
 
         updateSortVisibility();
         await loadBoardItems({ reset: true });
@@ -186,6 +229,11 @@ const init = async () => {
         addInfinityScrollEvent();
     } catch (error) {
         console.error('Initialization failed:', error);
+        // 초기화가 실패해도 빈 화면으로 두지 않는다. 무엇이 잘못됐는지 보여준다.
+        if (!document.querySelector('header')) {
+            prependChild(document.body, Header('', 0));
+        }
+        setErrorState();
     }
 };
 

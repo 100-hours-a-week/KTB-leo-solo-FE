@@ -292,16 +292,14 @@ const observeSignupData = () => {
         isProfileUploading
     ) {
         button.disabled = true;
-        button.style.backgroundColor = '#ACA0EB';
     } else {
         button.disabled = false;
-        button.style.backgroundColor = '#7F6AEE';
     }
 };
 
 const init = async () => {
     await authCheckReverse();
-    prependChild(document.body, Header('커뮤니티', 1));
+    prependChild(document.body, Header('', 1));
     observeSignupData();
     addEventForInputElements();
     signupClick();

@@ -64,10 +64,8 @@ const observeData = () => {
   
     if (hasChanges && !isProfileUploading) {
       button.disabled = false;
-      button.style.backgroundColor = '#7F6AEE';
     } else {
       button.disabled = true;
-      button.style.backgroundColor = '#ACA0EB';
     }
   };
 
@@ -91,12 +89,10 @@ const changeEventHandler = async (event, uid) => {
             } else if (authData.data.nickname === value) {
                 helperElement.textContent = '';
                 button.disabled = true;
-                button.style.backgroundColor = '#ACA0EB';
                 return;
             } else {
                 helperElement.textContent = '*중복된 닉네임 입니다.';
                 button.disabled = true;
-                button.style.backgroundColor = '#ACA0EB';
                 return;
             }
         }
@@ -276,7 +272,7 @@ const init = () => {
     const profileImage =
         resolveImageUrl(authData.data.profile_image_url, DEFAULT_PROFILE_IMAGE);
 
-    prependChild(document.body, Header('커뮤니티', 2, profileImage));
+    prependChild(document.body, Header('', 1, profileImage));
     setData(authData.data);
     observeData();
     addEvent();

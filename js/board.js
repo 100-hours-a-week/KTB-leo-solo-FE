@@ -74,7 +74,7 @@ const setBoardDetail = data => {
         contentImgElement.appendChild(img);
     } else {
         contentImgElement.classList.add('isEmpty');
-        contentImgElement.textContent = 'No photo';
+        contentImgElement.textContent = '사진 없음';
     }
     const contentElement = document.querySelector('.content');
     contentElement.textContent = data.content;
@@ -190,10 +190,8 @@ const inputComment = async () => {
     }
     if (textareaElement.value === '') {
         commentBtnElement.disabled = true;
-        commentBtnElement.style.opacity = '0.45';
     } else {
         commentBtnElement.disabled = false;
-        commentBtnElement.style.opacity = '1';
     }
 };
 
@@ -221,7 +219,7 @@ const init = async () => {
             DEFAULT_PROFILE_IMAGE,
         );
 
-        prependChild(document.body, Header('Leo Photos', 2, profileImage));
+        prependChild(document.body, Header('', 1, profileImage));
 
         const pageId = getQueryString('id');
 

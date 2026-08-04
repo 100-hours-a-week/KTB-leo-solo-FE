@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f4" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/board.css" />
+    <title>디자인 리뷰 · 상세 · Leo Photos</title>
+    <style>
+        /* 리뷰 안내 띠 — 검토 대상 레이아웃에 간섭하지 않도록 화면 하단 고정. */
+        body { padding-bottom: 58px; }
+        .reviewNote {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 200;
+            margin: 0;
+            padding: 12px 18px;
+            background: var(--ink);
+            color: rgba(251, 251, 250, 0.72);
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        .reviewNote b { color: #fbfbfa; font-weight: 600; }
+        .reviewNote a { color: #fbfbfa; text-decoration: underline; text-underline-offset: 3px; }
+        .reviewNote em { color: #ff6a5e; font-style: normal; font-weight: 600; }
+    </style>
+</head>
+<body>
+<section class="wrap detailPage">
+    <section class="photoDetailShell">
+        <section class="photoStage">
+            <div class="contentImg"></div>
+        </section>
+
+        <aside class="detailPanel">
+            <section class="head">
+                <div class="writerWrap">
+                    <picture class="profileImg">
+                        <img class="img" src="" alt="작성자 프로필" />
+                    </picture>
+                    <div class="writerText">
+                        <h2 class="nickname"></h2>
+                        <h3 class="createdAt"></h3>
+                    </div>
+                    <div class="mod">
+                        <button id="modifyBtn">수정</button>
+                        <button id="deleteBtn">삭제</button>
+                    </div>
+                </div>
+                <h1 class="title"></h1>
+            </section>
+
+            <section class="body">
+                <article class="content"></article>
+                <article class="bodyWrap">
+                    <div class="commentWrap">
+                        <button class="countItem likeButton" type="button" aria-pressed="false">
+                            <h3></h3>
+                            <p>좋아요</p>
+                        </button>
+                        <div class="countItem viewCount">
+                            <h3></h3>
+                            <p>조회</p>
+                        </div>
+                        <div class="countItem commentCount">
+                            <h3></h3>
+                            <p>댓글</p>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="comment">
+                <div class="commentInputWrap">
+                    <textarea placeholder="이 사진에 대한 생각을 남겨보세요." maxlength="1000"></textarea>
+                    <div>
+                        <button class="commentInputBtn" disabled>댓글 등록</button>
+                    </div>
+                </div>
+                <div class="commentList"></div>
+            </section>
+        </aside>
+    </section>
+</section>
+
+<p class="reviewNote">
+    <b>디자인 리뷰용 화면</b> — <em>좋아요를 눌러보세요.</em> 이 시스템에서 색이 나타나는 유일한 자리입니다.
+    컨택트시트에서 고른 컷에 치는 그리스펜슬 표시가 그려집니다.
+    <a href="/preview.html">피드 화면 보기</a>
+</p>
+
+<script type="module">
+    import CommentItem from '/component/comment/comment.js';
+    import Header from '/component/header/header.js';
+    import { prependChild } from '/utils/function.js';
+    import { plate, avatar } from '/preview-sample.js';
+
+    const img = document.createElement('img');
+    img.src = plate({ w: 1800, h: 1180, sky: '#9aa7b4', mid: '#c3ccd3', earth: '#e2e6e6', seed: 3 });
+    img.alt = '안개 낀 새벽의 남산';
+    document.querySelector('.contentImg').appendChild(img);
+
+    document.querySelector('.title').textContent = '안개 낀 새벽의 남산';
+    document.querySelector('.nickname').textContent = '김레오';
+    document.querySelector('.createdAt').textContent = '2026-08-04 05:41:20';
+    document.querySelector('.img').src = avatar('#7c8b99', '#aab4bd');
+    document.querySelector('.content').textContent =
+        '해 뜨기 30분 전에 올라갔다. 안개가 이렇게 낮게 깔리는 날은 일 년에 몇 번 없다.\n삼각대를 세우고 20분쯤 기다리니 능선 위로 빛이 넘어왔다.\n\n필름은 늘 쓰던 것, 조리개는 f/8에서 거의 움직이지 않았다.';
+
+    document.querySelector('.viewCount h3').textContent = '1,204';
+    document.querySelector('.commentCount h3').textContent = '24';
+
+    const likeButton = document.querySelector('.likeButton');
+    const likeCount = likeButton.querySelector('h3');
+    let liked = false;
+    let count = 128;
+    likeCount.textContent = count.toLocaleString();
+    likeButton.addEventListener('click', () => {
+        liked = !liked;
+        count += liked ? 1 : -1;
+        likeCount.textContent = count.toLocaleString();
+        likeButton.classList.toggle('is-active', liked);
+        likeButton.setAttribute('aria-pressed', liked ? 'true' : 'false');
+    });
+
+    const commentList = document.querySelector('.commentList');
+    [
+        { comment_id: 1, author: { nickname: '박서준', profile_image_url: avatar('#b0703f', '#d8a26a') },
+          created_at: '2026-08-04T08:12:00', is_author: false,
+          content: '능선에 걸린 빛이 정말 좋네요. 어느 쪽 능선인가요?' },
+        { comment_id: 2, author: { nickname: '김레오', profile_image_url: avatar('#7c8b99', '#aab4bd') },
+          created_at: '2026-08-04T08:31:00', is_author: true,
+          content: '남산 북측 순환로 중간쯤이에요.\n해 뜨기 전에 올라가면 사람도 거의 없습니다.' },
+        { comment_id: 3, author: { nickname: '이하늘', profile_image_url: avatar('#5f7d71', '#93aa9d') },
+          created_at: '2026-08-04T09:05:00', is_author: false,
+          content: '저도 내일 새벽에 가보려고요. 감사합니다.' },
+    ].forEach(c => commentList.appendChild(CommentItem(c, 1)));
+
+    const textarea = document.querySelector('.commentInputWrap textarea');
+    const commentBtn = document.querySelector('.commentInputBtn');
+    textarea.addEventListener('input', () => {
+        commentBtn.disabled = textarea.value.trim() === '';
+    });
+
+    prependChild(document.body, Header('', 1, avatar('#4a5057', '#767d85')));
+</script>
+</body>
+</html>

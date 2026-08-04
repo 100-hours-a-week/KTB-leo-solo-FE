@@ -1,16 +1,23 @@
 <!doctype html>
-<html lang="kr">
+<html lang="ko">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f4" />
     <script src="/config.js"></script>
-    <title>게시글 수정</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+    />
+    <title>사진 수정 · Leo Photos</title>
     <link rel="stylesheet" href="../css/board-write.css" crossorigin="anonymous" />
 </head>
 <body>
 <div class="wrap writePage">
     <section class="writeIntro">
-        <h2>게시글 수정</h2>
+        <h2>사진 수정</h2>
     </section>
 
     <section class="writeShell">
@@ -34,11 +41,11 @@
         <section class="formPanel">
             <div class="inputBox">
                 <label for="title">제목</label>
-                <input type="text" id="title" placeholder="제목을 입력해 주세요. (최대 26자)" maxlength="26" />
+                <input type="text" id="title" placeholder="사진을 한 줄로 설명해주세요. (최대 26자)" maxlength="26" />
             </div>
             <div class="inputBox">
                 <label for="content">내용</label>
-                <textarea id="content" placeholder="내용을 입력해 주세요." maxlength="1500"></textarea>
+                <textarea id="content" placeholder="사진에 담긴 상황이나 생각을 적어주세요." maxlength="1500"></textarea>
                 <p class="helperText" name="content"></p>
             </div>
             <button id="submit">수정하기</button>
