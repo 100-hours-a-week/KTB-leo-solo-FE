@@ -16,10 +16,11 @@
 }
 
 .writeIntro h2 {
-    font-size: 17px;
+    font-family: var(--font-serif);
+    font-size: 22px;
     line-height: 1.3;
-    letter-spacing: -0.03em;
-    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-weight: 400;
     color: var(--ink);
 }
 

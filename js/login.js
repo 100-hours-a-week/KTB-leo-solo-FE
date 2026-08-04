@@ -124,7 +124,7 @@ const lottieAnimation = type => {
 const init = async () => {
     await authCheckReverse();
     observeSignupData();
-    prependChild(document.body, Header('', 0));
+    prependChild(document.body, Header());
     eventSet();
     localStorage.clear();
 };

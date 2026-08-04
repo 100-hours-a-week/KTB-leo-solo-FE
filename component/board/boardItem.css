@@ -1,149 +1,115 @@
 /*
  * 프린트 — 지면에 직접 놓인 사진 한 장.
- * 카드도 테두리도 그림자도 없다. 사진만 무게를 갖는다.
- * 갤러리 벽 라벨은 액자 위가 아니라 벽에 붙는다. 이름표도 사진 아래 지면에 놓인다.
+ * 카드도 테두리도 그림자도 없다. 표제는 명조, 캡션은 산세리프, 수치는 모노.
  */
 
-.printLink {
-    display: block;
-    color: inherit;
-}
-
-.print {
-    display: block;
-}
+.printLink { display: block; color: inherit; }
+.print { display: block; }
 
 .printWindow {
-    max-height: 760px;
     overflow: hidden;
     background: var(--ground-sunk);
     line-height: 0;
 }
 
-.printImage {
-    width: 100%;
-    height: auto;
-}
+.printImage { width: 100%; height: auto; }
 
-/* ---- 벽 라벨 ---- */
+/* ---- 표제 단 ---- */
 
-.printLabel {
-    padding-top: 10px;
+.printLabel { min-width: 0; }
+
+.printIndex {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
 }
 
 .printTitle {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: 13.5px;
-    line-height: 1.5;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    margin-top: 13px;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0;
     color: var(--ink);
-    word-break: break-word;
+    word-break: keep-all;
+    text-wrap: pretty;
 }
 
 .printLink:hover .printTitle,
 .printLink:focus-visible .printTitle {
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: 6px;
     text-decoration-thickness: 1px;
 }
 
-.printMeta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    margin-top: 5px;
+.printExcerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.9;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    text-wrap: pretty;
 }
 
-.printCredit {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font-size: 11.5px;
+/* 크레딧 한 줄 — 작성자 · 날짜 · 좋아요. 아바타는 쓰지 않는다. */
+.printMeta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-3);
 }
 
-.printAvatar {
-    width: 15px;
-    height: 15px;
-    flex: none;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--ground-sunk);
-}
+.printAvatar { display: none; }
 
 .printWriter {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 400;
 }
 
-.printDate {
-    flex: none;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-}
-
-.printDate::before {
+.printDate::before,
+.printCount::before {
     content: '·';
-    margin: 0 5px;
+    margin-right: 8px;
 }
 
-.printCounts {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    flex: none;
-}
-
-.printCount {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-}
-
-.printCount svg {
-    flex: none;
-}
+.printCounts { display: inline-flex; gap: 8px; }
+.printCount { display: inline-flex; align-items: baseline; gap: 4px; }
+.printCount svg { display: none; }
+.printCount::after { content: attr(data-label); }
 
 /* ---- 사진 없는 글 ---- */
 
 .noteWindow {
     display: flex;
     align-items: center;
-    min-height: 150px;
-    padding: 24px 22px;
+    min-height: 260px;
+    padding: 40px 36px;
     background: var(--ground-sunk);
     line-height: normal;
 }
 
 .noteExcerpt {
     display: -webkit-box;
-    -webkit-line-clamp: 7;
+    -webkit-line-clamp: 8;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 12.5px;
-    line-height: 1.85;
-    letter-spacing: -0.01em;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 2;
     color: var(--ink-2);
-    word-break: break-word;
-}
-
-@media (max-width: 720px) {
-    .printWindow {
-        max-height: 600px;
-    }
+    word-break: keep-all;
 }

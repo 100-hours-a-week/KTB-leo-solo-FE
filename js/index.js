@@ -51,28 +51,63 @@ const getBoardItem = async (cursorValue = 0, sizeValue = ITEMS_PER_LOAD) => {
     return result.data;
 };
 
+/*
+ * 상세 화면의 우측 단(같은 작가의 사진 · 이전/다음)이 쓰는 목록 문맥.
+ * 피드가 이미 받아 둔 데이터라 추가 API 호출 없이 그대로 넘긴다.
+ */
+const FEED_CONTEXT_KEY = 'leoPhotos.feedContext';
+let loadedPosts = [];
+
+const saveFeedContext = () => {
+    try {
+        sessionStorage.setItem(
+            FEED_CONTEXT_KEY,
+            JSON.stringify({ keyword: currentKeyword, sort: currentSort, posts: loadedPosts }),
+        );
+    } catch (error) {
+        // 저장 공간이 없어도 피드 자체는 계속 동작해야 한다.
+        console.warn('Feed context was not saved:', error);
+    }
+};
+
 const setBoardItem = posts => {
     const boardList = document.querySelector('.boardList');
     if (!boardList || !posts) return;
 
+    // 일련번호는 목록 전체 기준이므로 이미 그려진 개수에서 이어 붙인다.
+    const startIndex = boardList.querySelectorAll('a.printLink').length;
+
     const itemsHtml = posts
-        .map(post =>
-            BoardItem({
-                postId: post.post_id,
-                date: post.created_at,
-                title: post.title,
-                content: post.content,
-                imageUrl: post.image_url,
-                viewCount: post.view_count,
-                profileImageUrl: post.author ? post.author.profile_image_url : null,
-                writer: post.author ? post.author.nickname : null,
-                commentCount: post.comment_count,
-                likeCount: post.like_count,
-            }),
+        .map((post, offset) =>
+            BoardItem(
+                {
+                    postId: post.post_id,
+                    date: post.created_at,
+                    title: post.title,
+                    content: post.content,
+                    imageUrl: post.image_url,
+                    viewCount: post.view_count,
+                    profileImageUrl: post.author ? post.author.profile_image_url : null,
+                    writer: post.author ? post.author.nickname : null,
+                    commentCount: post.comment_count,
+                    likeCount: post.like_count,
+                },
+                startIndex + offset,
+            ),
         )
         .join('');
 
     boardList.innerHTML += itemsHtml;
+
+    loadedPosts = loadedPosts.concat(
+        posts.map(post => ({
+            postId: post.post_id,
+            title: post.title,
+            imageUrl: post.image_url,
+            writer: post.author ? post.author.nickname : null,
+        })),
+    );
+    saveFeedContext();
 };
 
 // 빈 화면은 다음 행동으로의 초대. 검색 결과 없음과 아직 아무것도 없음은 다른 상황이다.
@@ -131,6 +166,7 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         if (reset) {
             cursor = 0;
             isEnd = false;
+            loadedPosts = [];
             resetBoardList();
         }
 
@@ -154,7 +190,20 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         isEnd = true;
     } finally {
         isProcessing = false;
+        updateMoreVisibility();
     }
+};
+
+// 라벨은 라벨의 일만 한다. 더 불러올 것이 없으면 '더 보기'는 사라진다.
+const updateMoreVisibility = () => {
+    const moreButton = document.querySelector('#feedMore');
+    if (moreButton) moreButton.classList.toggle('isHidden', isEnd);
+};
+
+const addMoreEvent = () => {
+    const moreButton = document.querySelector('#feedMore');
+    if (!moreButton) return;
+    moreButton.addEventListener('click', () => loadBoardItems());
 };
 
 const addSearchEvent = () => {
@@ -219,19 +268,20 @@ const init = async () => {
             DEFAULT_PROFILE_IMAGE,
         );
 
-        prependChild(document.body, Header('', 0, profileImageUrl));
+        prependChild(document.body, Header(profileImageUrl));
 
         updateSortVisibility();
         await loadBoardItems({ reset: true });
 
         addSearchEvent();
         addSortEvent();
+        addMoreEvent();
         addInfinityScrollEvent();
     } catch (error) {
         console.error('Initialization failed:', error);
         // 초기화가 실패해도 빈 화면으로 두지 않는다. 무엇이 잘못됐는지 보여준다.
         if (!document.querySelector('header')) {
-            prependChild(document.body, Header('', 0));
+            prependChild(document.body, Header());
         }
         setErrorState();
     }

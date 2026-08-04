@@ -1,6 +1,7 @@
-import { getServerUrl } from '../../utils/function.js';
+import { getServerUrl, padTo2Digits } from '../../utils/function.js';
 
 const BOARD_LIST_PATH = '/html/index.html';
+const WRITE_PATH = '/html/board-write.html';
 
 // 현재 보고 있는 페이지가 게시글 목록(메인) 페이지인지 확인
 const isBoardListPage = () => {
@@ -8,15 +9,44 @@ const isBoardListPage = () => {
     return path === '/' || path === BOARD_LIST_PATH;
 };
 
-// 워드마크. 목록 페이지에서는 현재 위치라서, 비로그인 상태에서는 목록이
-// 인증에 막혀 되돌아오게 되므로, 둘 다 링크가 아닌 표식으로 둔다.
-const wordmark = (canGoToList = false) => {
+const today = () => {
+    const now = new Date();
+    return `${now.getFullYear()}.${padTo2Digits(now.getMonth() + 1)}.${padTo2Digits(now.getDate())}`;
+};
+
+/*
+ * 좌측 단. 피드에서는 오늘 날짜, 그 밖에서는 목록으로 돌아가는 활자.
+ * 비로그인 상태에서는 목록이 인증에 막혀 되돌아오므로 비워 둔다.
+ */
+const headerLeft = canGoToList => {
+    const wrap = document.createElement('div');
+    wrap.classList.add('headerLeft');
+
+    if (isBoardListPage()) {
+        wrap.textContent = today();
+        return wrap;
+    }
+
+    if (canGoToList) {
+        const link = document.createElement('a');
+        link.classList.add('toList');
+        link.href = BOARD_LIST_PATH;
+        link.textContent = '← Index';
+        link.setAttribute('aria-label', '게시글 목록으로 이동');
+        wrap.appendChild(link);
+    }
+
+    return wrap;
+};
+
+// 워드마크. 목록 페이지에서는 현재 위치라서 링크가 아닌 표식으로 둔다.
+const wordmark = canGoToList => {
     const onList = isBoardListPage();
     const isLink = canGoToList && !onList;
     const element = document.createElement(isLink ? 'a' : 'span');
 
     element.classList.add('wordmark');
-    element.textContent = 'Leo Photos';
+    element.textContent = 'LEO PHOTOS';
 
     if (isLink) {
         element.href = BOARD_LIST_PATH;
@@ -25,26 +55,6 @@ const wordmark = (canGoToList = false) => {
     }
 
     return element;
-};
-
-// 게시글 목록으로 복귀하는 버튼
-const boardListButton = () => {
-    const link = document.createElement('a');
-
-    link.classList.add('toList');
-    link.href = BOARD_LIST_PATH;
-    link.title = '게시글 목록';
-    link.setAttribute('aria-label', '게시글 목록으로 이동');
-    link.innerHTML = `
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-            <rect x="4" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
-            <rect x="13" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
-            <rect x="4" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
-            <rect x="13" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
-        </svg>
-        <span>목록</span>`;
-
-    return link;
 };
 
 const headerDropdownMenu = () => {
@@ -80,87 +90,49 @@ const headerDropdownMenu = () => {
     return wrap;
 };
 
-// title : 현재 페이지 이름. 빈 문자열이면 가운데를 비운다.
-// leftBtn: 헤더 좌측 기능. 0 : None , 1: back , 2 : index
-// rightBtn : 헤더 우측 기능. image 주소값 들어옴
-// showListBtn : 게시글 목록 버튼 노출 여부. null 이면 로그인 여부와 현재 경로로 자동 판단
-const Header = (
-    title,
-    leftBtn = 0,
-    profileImage = null,
-    showListBtn = null,
-) => {
-    let leftBtnElement;
-    let rightBtnElement;
-    let headerElement;
-    let h1Element;
+// 우측 단. 사진 올리기와 내 프로필.
+const headerRight = profileImage => {
+    const wrap = document.createElement('div');
+    wrap.classList.add('profile');
 
-    const needListBtn =
-        showListBtn === null
-            ? Boolean(profileImage) && !isBoardListPage()
-            : showListBtn;
+    const writeLink = document.createElement('a');
+    writeLink.classList.add('headerWrite');
+    writeLink.href = WRITE_PATH;
+    writeLink.textContent = '사진 올리기';
 
-    if (leftBtn == 1 || leftBtn == 2) {
-        leftBtnElement = document.createElement('button');
-        leftBtnElement.type = 'button';
-        leftBtnElement.classList.add('back');
-        leftBtnElement.title = '뒤로';
-        leftBtnElement.setAttribute('aria-label', '이전 페이지로');
-        leftBtnElement.innerHTML = `
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>`;
-        if (leftBtn == 1) {
-            leftBtnElement.addEventListener('click', () => history.back());
-        } else {
-            leftBtnElement.addEventListener(
-                'click',
-                () => (location.href = BOARD_LIST_PATH),
-            );
-        }
-    }
+    const profileElement = document.createElement('img');
+    profileElement.classList.add('profile');
+    profileElement.loading = 'eager';
+    profileElement.alt = '내 프로필';
+    profileElement.src = profileImage;
 
-    if (profileImage) {
-        rightBtnElement = document.createElement('div');
-        rightBtnElement.classList.add('profile');
+    const drop = headerDropdownMenu();
+    drop.classList.add('none');
 
-        const profileElement = document.createElement('img');
-        profileElement.classList.add('profile');
-        profileElement.loading = 'eager';
-        profileElement.alt = '내 프로필';
-        profileElement.src = profileImage;
+    profileElement.addEventListener('click', e => {
+        drop.classList.toggle('none');
+        e.stopPropagation();
+    });
 
-        const Drop = headerDropdownMenu();
-        Drop.classList.add('none');
+    wrap.appendChild(writeLink);
+    wrap.appendChild(profileElement);
+    wrap.appendChild(drop);
 
-        profileElement.addEventListener('click', e => {
-            Drop.classList.toggle('none');
-            e.stopPropagation();
-        });
+    return wrap;
+};
 
-        rightBtnElement.appendChild(profileElement);
-        rightBtnElement.appendChild(Drop);
-    }
+/*
+ * 매거진 판본 헤더는 3분할이다.
+ * 좌: 날짜 또는 ← Index / 중앙: 워드마크 / 우: 사진 올리기 + 프로필.
+ * 현재 위치를 알리는 표제는 쓰지 않는다. 각 페이지가 스스로 제목을 갖는다.
+ */
+const Header = (profileImage = null) => {
+    const isLoggedIn = Boolean(profileImage);
+    const headerElement = document.createElement('header');
 
-    headerElement = document.createElement('header');
-
-    const leftAreaElement = document.createElement('div');
-    leftAreaElement.classList.add('headerLeft');
-
-    if (leftBtnElement) leftAreaElement.appendChild(leftBtnElement);
-    leftAreaElement.appendChild(wordmark(Boolean(profileImage)));
-    if (needListBtn) leftAreaElement.appendChild(boardListButton());
-
-    headerElement.appendChild(leftAreaElement);
-
-    // 페이지가 스스로 제목을 갖는 경우가 대부분이라, 가운데는 비워두는 것이 기본.
-    if (title) {
-        h1Element = document.createElement('h1');
-        h1Element.textContent = title;
-        headerElement.appendChild(h1Element);
-    }
-
-    if (rightBtnElement) headerElement.appendChild(rightBtnElement);
+    headerElement.appendChild(headerLeft(isLoggedIn));
+    headerElement.appendChild(wordmark(isLoggedIn));
+    if (isLoggedIn) headerElement.appendChild(headerRight(profileImage));
 
     return headerElement;
 };

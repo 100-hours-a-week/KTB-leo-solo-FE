@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
     />
     <link rel="stylesheet" href="../css/board.css" crossorigin="anonymous" />
     <title>사진 · Leo Photos</title>
@@ -21,7 +21,7 @@
             <div class="contentImg"></div>
         </section>
 
-        <aside class="detailPanel">
+        <div class="detailPanel">
             <section class="head">
                 <div class="writerWrap">
                     <picture class="profileImg">
@@ -59,16 +59,22 @@
                 </article>
             </section>
 
+            <aside class="detailAside isHidden">
+                <div class="asideTitle"></div>
+                <div class="authorMore"></div>
+                <div class="adjacent"></div>
+            </aside>
+
             <section class="comment">
                 <div class="commentInputWrap">
                     <textarea placeholder="이 사진에 대한 생각을 남겨보세요." maxlength="1000"></textarea>
                     <div>
-                        <button class="commentInputBtn">댓글 등록</button>
+                        <button class="commentInputBtn">댓글 남기기</button>
                     </div>
                 </div>
                 <div class="commentList"></div>
             </section>
-        </aside>
+        </div>
     </section>
 </section>
 <div class="background"></div>

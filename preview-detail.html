@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
     />
     <link rel="stylesheet" href="/css/board.css" />
     <title>디자인 리뷰 · 상세 · Leo Photos</title>
@@ -42,7 +42,7 @@
             <div class="contentImg"></div>
         </section>
 
-        <aside class="detailPanel">
+        <div class="detailPanel">
             <section class="head">
                 <div class="writerWrap">
                     <picture class="profileImg">
@@ -80,16 +80,22 @@
                 </article>
             </section>
 
+            <aside class="detailAside">
+                <div class="asideTitle">김레오의 사진</div>
+                <div class="authorMore"></div>
+                <div class="adjacent"></div>
+            </aside>
+
             <section class="comment">
                 <div class="commentInputWrap">
                     <textarea placeholder="이 사진에 대한 생각을 남겨보세요." maxlength="1000"></textarea>
                     <div>
-                        <button class="commentInputBtn" disabled>댓글 등록</button>
+                        <button class="commentInputBtn" disabled>댓글 남기기</button>
                     </div>
                 </div>
                 <div class="commentList"></div>
             </section>
-        </aside>
+        </div>
     </section>
 </section>
 
@@ -113,6 +119,7 @@
     document.querySelector('.title').textContent = '안개 낀 새벽의 남산';
     document.querySelector('.nickname').textContent = '김레오';
     document.querySelector('.createdAt').textContent = '2026-08-04 05:41:20';
+    document.querySelector('.head').dataset.stamp = '2026.08.04 05:41';
     document.querySelector('.img').src = avatar('#7c8b99', '#aab4bd');
     document.querySelector('.content').textContent =
         '해 뜨기 30분 전에 올라갔다. 안개가 이렇게 낮게 깔리는 날은 일 년에 몇 번 없다.\n삼각대를 세우고 20분쯤 기다리니 능선 위로 빛이 넘어왔다.\n\n필름은 늘 쓰던 것, 조리개는 f/8에서 거의 움직이지 않았다.';
@@ -144,7 +151,38 @@
         { comment_id: 3, author: { nickname: '이하늘', profile_image_url: avatar('#5f7d71', '#93aa9d') },
           created_at: '2026-08-04T09:05:00', is_author: false,
           content: '저도 내일 새벽에 가보려고요. 감사합니다.' },
-    ].forEach(c => commentList.appendChild(CommentItem(c, 1)));
+    ].forEach(c => commentList.appendChild(CommentItem(c, 1, '김레오')));
+
+    // 우측 단 — 같은 작가의 사진 + 앞뒤
+    const aside = document.querySelector('.detailAside');
+    const more = aside.querySelector('.authorMore');
+    [
+        { id: 6, title: '한강 다리 아래', img: plate({ w: 320, h: 240, sky: '#39516b', mid: '#5d7691', earth: '#93a7ba', seed: 23 }) },
+        { id: 4, title: '첫눈', img: plate({ w: 320, h: 240, sky: '#b9c4d1', mid: '#dde3e9', earth: '#f0f2f3', seed: 19 }) },
+        { id: 7, title: '골목 끝의 낡은 간판', img: plate({ w: 320, h: 240, sky: '#c9a878', mid: '#9c7c56', earth: '#5b4634', seed: 31 }) },
+    ].forEach(s => {
+        const a = document.createElement('a');
+        a.href = '#';
+        const i = document.createElement('img');
+        i.src = s.img;
+        i.alt = '';
+        const c = document.createElement('span');
+        c.textContent = s.title;
+        a.append(i, c);
+        more.appendChild(a);
+    });
+
+    const adjacent = aside.querySelector('.adjacent');
+    [['prev', '← 이전', '비 온 다음 날 아침'], ['next', '다음 →', '해질 무렵 을지로']].forEach(([dir, label, title]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const s = document.createElement('small');
+        s.textContent = label;
+        const st = document.createElement('strong');
+        st.textContent = title;
+        b.append(s, st);
+        adjacent.appendChild(b);
+    });
 
     const textarea = document.querySelector('.commentInputWrap textarea');
     const commentBtn = document.querySelector('.commentInputBtn');
@@ -152,7 +190,7 @@
         commentBtn.disabled = textarea.value.trim() === '';
     });
 
-    prependChild(document.body, Header('', 1, avatar('#4a5057', '#767d85')));
+    prependChild(document.body, Header(avatar('#4a5057', '#767d85')));
 </script>
 </body>
 </html>

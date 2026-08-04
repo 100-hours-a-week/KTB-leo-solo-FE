@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
     />
     <link rel="stylesheet" href="/css/index.css" />
     <title>디자인 리뷰 · 피드 · Leo Photos</title>
@@ -61,7 +61,10 @@
 
     <section class="boardList" aria-label="사진 게시글 목록"></section>
 
-    <footer class="feedFooter">Leo Photos</footer>
+    <footer class="feedFooter">
+        <span>Leo Photos</span>
+        <button type="button" id="feedMore">더 보기</button>
+    </footer>
 </section>
 
 <p class="reviewNote">
@@ -78,7 +81,7 @@
     const dayMs = 86400000;
 
     document.querySelector('.boardList').innerHTML = samples
-        .map(s =>
+        .map((s, i) =>
             BoardItem({
                 postId: s.postId,
                 date: new Date(Date.now() - s.days * dayMs).toISOString(),
@@ -89,11 +92,11 @@
                 writer: s.writer,
                 commentCount: s.commentCount,
                 likeCount: s.likeCount,
-            }),
+            }, i),
         )
         .join('');
 
-    prependChild(document.body, Header('', 0, avatar('#4a5057', '#767d85')));
+    prependChild(document.body, Header(avatar('#4a5057', '#767d85')));
 
     const today = new Date();
     const weekday = ['일', '월', '화', '수', '목', '금', '토'][today.getDay()];

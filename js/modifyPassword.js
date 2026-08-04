@@ -118,7 +118,7 @@ const modifyPassword = async () => {
 
 const init = () => {
     button.addEventListener('click', modifyPassword);
-    prependChild(document.body, Header('', 1, profileImage));
+    prependChild(document.body, Header(profileImage));
     addEventForInputElements();
     observeData();
 };
