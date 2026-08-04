@@ -11,18 +11,23 @@ export const getPosts = (cursor = 0, size = 10) => {
     return result;
 };
 
-export const searchPosts = (keyword, offset = 0, limit = 5, sort = 'recent') => {
+export const searchPosts = (
+    keyword,
+    cursor = 0,
+    size = 12,
+    sort = 'recent',
+) => {
     const query = new URLSearchParams({
         keyword,
-        offset,
-        limit,
+        cursor,
+        size,
         sort,
     });
-    const result = requestJson(
-        `${getServerUrl()}/v1/posts/search?${query.toString()}`,
+
+    return requestJson(
+        `${getServerUrl()}/posts/search?${query.toString()}`,
         {
             credentials: 'include',
         },
     );
-    return result;
 };
