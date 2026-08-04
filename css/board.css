@@ -87,9 +87,11 @@
     text-wrap: pretty;
 }
 
-/* 촬영 시각은 표제 위에 눈썹 활자로 */
+/* 촬영 시각은 표제 위에 눈썹 활자로.
+ * .title 이 order:-1 이라 ::before 도 그보다 앞으로 당겨야 순서가 맞는다. */
 .head::before {
     content: attr(data-stamp);
+    order: -2;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.22em;
