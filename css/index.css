@@ -2,75 +2,63 @@
 @import url('../component/board/boardItem.css');
 @import url('../component/header/header.css');
 
-.feedPage {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
+/*
+ * 피드 — 편집 지면.
+ * 첫 장은 표제 스프레드(사진 좌 · 표제 우), 그 아래는 좌우가 교차하는 스프레드가
+ * 96px 간격으로 이어진다. 격자에 채워 넣지 않는다. 한 화면에 한두 장만 보이는 것이 의도다.
+ */
 
+.feedPage { display: flex; flex-direction: column; }
+
+/* 표제는 눈썹 활자로만. 이 지면에서 가장 큰 활자는 사진의 제목이어야 한다. */
 .feedMasthead {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 16px;
-    border-bottom: 2px solid var(--text);
+    gap: 14px;
+    padding-bottom: 13px;
 }
 
 .feedMasthead h2 {
-    font-family: inherit;
-    font-size: 24px;
-    line-height: 1.3;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--text);
-}
-
-.feedMasthead h2::after {
-    content: '.';
-    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
 }
 
 .mastheadDate {
+    font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
 }
 
+/* 검색과 올리기는 지면을 방해하지 않는다. 테두리 없이 밑줄만. */
 .feedTop {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-    margin-top: -4px;
+    gap: 18px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--rule-strong);
 }
 
 .searchBox {
     flex: 1;
-    max-width: 400px;
+    max-width: 320px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 2px 0 2px;
-    border-radius: 0;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--line-dark);
-    color: var(--muted);
+    gap: 9px;
+    height: 34px;
+    border-bottom: 1px solid var(--rule-strong);
+    color: var(--ink-3);
     transition: border-color 0.15s ease;
 }
 
-.searchBox:focus-within {
-    border-bottom-color: var(--text);
-}
-
-.searchIcon {
-    flex: none;
-}
+.searchBox:focus-within { border-color: var(--ink); }
+.searchIcon { flex: none; }
 
 .searchInput {
     flex: 1;
@@ -78,166 +66,165 @@
     border: 0;
     outline: 0;
     background: transparent;
-    color: var(--text);
-    font-size: 14px;
+    color: var(--ink);
+    font-size: 13px;
+    letter-spacing: -0.01em;
 }
 
-.searchInput::placeholder {
-    color: var(--muted);
-}
+.searchInput::placeholder { color: var(--ink-3); }
 
 .searchButton {
     flex: none;
-    height: 30px;
-    padding: 0 10px;
-    border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--muted);
+    color: var(--ink-3);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
 
-.searchButton:hover {
-    background: var(--surface-2);
-    color: var(--text);
-}
-
-.sortRow {
-    display: flex;
-    align-items: center;
-}
-
-.sortSelect {
-    height: 40px;
-    padding: 0 30px 0 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 13px;
-    outline: none;
-    cursor: pointer;
-}
+.searchButton:hover { color: var(--ink); }
 
 #writeLink {
     margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 42px;
-    padding: 0 18px;
-    border-radius: var(--radius-sm);
-    background: var(--accent);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 12.5px;
+    color: var(--ink-3);
     white-space: nowrap;
-    transition: background 0.15s ease;
+    transition: color 0.15s ease;
 }
 
-#writeLink:hover {
-    background: var(--accent-2);
-}
+#writeLink:hover { color: var(--ink); }
+#writeLink svg { display: none; }
+
+/* ---- 스프레드 ---- */
 
 .boardList {
-    column-count: 3;
-    column-gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+    margin-top: 74px;
 }
 
-.boardList > a {
-    display: block;
-    margin-bottom: 14px;
-    break-inside: avoid;
-    color: inherit;
+.boardList > a { display: block; color: inherit; }
+
+/* 첫 장 — 오늘의 한 장. 사진은 넓게, 표제는 우측 단에. */
+.boardList:not(.isSearching) > a:first-child .print {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 56px;
+    align-items: end;
 }
 
-/* 리드 카드: 첫 게시물은 전폭으로 크게 */
-.boardList > a:first-child {
-    column-span: all;
-    margin-bottom: 20px;
+.boardList:not(.isSearching) > a:first-child .printLabel { padding-bottom: 6px; }
+
+.boardList:not(.isSearching) > a:first-child .printTitle {
+    font-size: 40px;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
 }
 
-.boardList > a:first-child .photoCardMedia img {
-    width: 100%;
-    max-height: 540px;
-    object-fit: cover;
+.boardList:not(.isSearching) > a:first-child .printExcerpt {
+    font-size: 13.5px;
+    -webkit-line-clamp: 5;
 }
 
-.boardList > a:first-child .photoCardOverlay {
-    opacity: 1;
-    gap: 7px;
-    padding: 22px 24px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.72) 100%);
+/* 이후 스프레드 — 좌우 교차. 사진 폭 1fr, 글 단 340px. */
+.boardList:not(.isSearching) > a:not(:first-child) .print {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 60px;
+    align-items: center;
 }
 
-.boardList > a:first-child .photoCardOverlay .title {
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.6vw, 30px);
-    line-height: 1.2;
-    font-weight: 900;
-    -webkit-line-clamp: 2;
+.boardList:not(.isSearching) > a:not(:first-child) .printLabel { order: 1; }
+
+/* 홀수 스프레드(3번째, 5번째 …)는 좌우를 뒤집는다. */
+.boardList:not(.isSearching) > a:nth-child(2n + 1):not(:first-child) .print {
+    grid-template-columns: 340px minmax(0, 1fr);
 }
 
-.boardList > a:first-child .photoCardOverlay .photoCardMeta,
-.boardList > a:first-child .photoCardOverlay .info {
-    font-size: 12px;
+.boardList:not(.isSearching) > a:nth-child(2n + 1):not(:first-child) .printLabel { order: 0; }
+.boardList:not(.isSearching) > a:nth-child(2n + 1):not(:first-child) .printWindow { order: 1; }
+
+/* 검색 결과는 편집 지면이 아니라 목록이다. 3열 격자로 떨어뜨린다. */
+.boardList.isSearching {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 22px;
+    row-gap: 44px;
 }
 
+.boardList.isSearching .printTitle { font-size: 19px; }
+.boardList.isSearching .printExcerpt { display: none; }
+
+/* 빈 지면 */
 .emptyState {
-    column-span: all;
-    padding: 72px 32px;
-    border: 1px dashed var(--line-dark);
-    border-radius: var(--radius-md);
-    color: var(--muted);
-    font-size: 14px;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 110px 32px;
     text-align: center;
 }
+
+.emptyState p {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1.7;
+    color: var(--ink-2);
+}
+
+.emptyState a, .emptyState button {
+    font-size: 13px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 3px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.emptyState a:hover, .emptyState button:hover { border-color: var(--ink); }
 
 .feedFooter {
-    margin-top: 28px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line-dark);
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 110px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule-strong);
+    font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--ink-3);
 }
 
 @media (max-width: 1000px) {
-    .boardList {
-        column-count: 2;
+    .boardList:not(.isSearching) > a .print,
+    .boardList:not(.isSearching) > a:first-child .print,
+    .boardList:not(.isSearching) > a:nth-child(2n + 1):not(:first-child) .print {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 18px;
     }
+
+    .boardList:not(.isSearching) > a .printLabel,
+    .boardList:not(.isSearching) > a .printWindow { order: 0 !important; }
+
+    .boardList { gap: 68px; }
+    .boardList:not(.isSearching) > a:first-child .printTitle { font-size: 30px; }
+    .boardList.isSearching { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 720px) {
-    .feedMasthead {
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .feedTop {
-        flex-wrap: wrap;
-    }
-
-    .searchBox {
-        max-width: none;
-        flex: 1 1 100%;
-        order: 2;
-    }
-
-    .sortRow {
-        order: 3;
-    }
-
-    #writeLink {
-        order: 1;
-        margin-left: auto;
-    }
-
-    .boardList {
-        column-count: 1;
-    }
+/* 푸터 우측의 '더 보기' — 무한 스크롤의 보조 수단이라 활자로만 둔다. */
+.feedFooter button {
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 0.15s ease;
 }
+
+.feedFooter button:hover { color: var(--ink); }

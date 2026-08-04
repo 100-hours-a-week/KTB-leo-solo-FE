@@ -21,7 +21,8 @@ export const getServerUrl = () => {
 
 export const resolveImageUrl = (url, fallback = null) => {
     if (!url) return fallback;
-    if (/^https?:\/\//i.test(url)) return url;
+    // 절대 URL·데이터 URI·blob은 그대로 둔다. 서버 주소를 붙이면 깨진다.
+    if (/^(https?:)?\/\//i.test(url) || /^(data|blob):/i.test(url)) return url;
     return `${getServerUrl()}${url}`;
 };
 
@@ -68,6 +69,15 @@ export const validNickname = nickname => {
 export const prependChild = (parent, child) => {
     parent.insertBefore(child, parent.firstChild);
 };
+
+// 사용자 입력을 마크업 문자열에 끼워 넣기 전 이스케이프
+export const escapeHtml = value =>
+    String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 
 /**
  *

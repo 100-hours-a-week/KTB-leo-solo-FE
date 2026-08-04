@@ -1,106 +1,122 @@
+/*
+ * 픽처 레일 — 매거진 판본. 좌: 날짜(또는 뒤로), 중앙: 워드마크(명조), 우: 동작.
+ * 얇은 종이 띠 한 장. 그림자 없음, 아래 괘선 하나.
+ */
 header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 100;
     height: var(--header-height);
     display: grid;
-    grid-template-columns: minmax(40px, 1fr) auto minmax(40px, 1fr);
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 16px;
-    padding: 0 max(20px, calc((100vw - var(--content-width)) / 2));
-    border-bottom: 1px solid var(--line);
-    background: rgba(28, 28, 26, 0.92);
-    backdrop-filter: blur(10px);
+    gap: 20px;
+    padding: 0 max(28px, calc((100vw - var(--content-width)) / 2));
+    background: var(--ground);
+    border-bottom: 1px solid var(--rule-strong);
 }
 
-header h1 {
+.headerLeft {
+    grid-column: 1;
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+/* 워드마크 — 명조 대문자, 자간 넓게 */
+.wordmark {
     grid-column: 2;
     justify-self: center;
-    font-family: var(--font-display);
-    font-size: 17px;
-    line-height: 1;
-    letter-spacing: 0.01em;
-    color: var(--text);
-    font-weight: 900;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    color: var(--ink);
 }
 
+a.wordmark:hover { color: var(--ink-2); }
+
+/* 상세에서의 '목록' — 버튼이 아니라 활자 */
+header .toList,
 header .back {
-    justify-self: start;
-    border: 1px solid var(--line);
-    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--ink-3);
     cursor: pointer;
-    width: 36px;
-    height: 36px;
-    padding: 8px;
-    border-radius: 50%;
-    filter: invert(1);
-    transition: background 0.15s ease;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 0.15s ease;
 }
 
-header .back:hover {
-    background: rgba(0, 0, 0, 0.08);
-}
+header .toList:hover,
+header .back:hover { color: var(--ink); }
+
+/* 현재 위치는 매거진 판본에서 쓰지 않는다. 워드마크가 중앙을 차지한다. */
+header h1 { display: none; }
 
 header > .profile {
     grid-column: 3;
     justify-self: end;
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
 header .profile img {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     object-fit: cover;
     cursor: pointer;
-    border: 1px solid var(--line);
+    background: var(--ground-sunk);
 }
 
 header .drop {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 12px);
     right: 0;
     display: flex;
     flex-direction: column;
-    min-width: 160px;
+    min-width: 176px;
     padding: 6px;
-    background-color: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    background: var(--panel);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--float);
 }
 
 header .drop a {
     display: flex;
     align-items: center;
-    padding: 9px 12px;
-    border-radius: 6px;
-    text-decoration: none;
-    color: var(--text);
+    padding: 9px 11px;
+    color: var(--ink-2);
     font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
     cursor: pointer;
 }
 
-header .drop a:hover {
-    background: var(--surface-2);
+header .drop a:hover { background: var(--ground-sunk); color: var(--ink); }
+
+/* 사진 올리기 — 헤더 우측의 활자 링크 (핸드오프 §3 헤더: 12.5px, #6f7275 → hover #16171a) */
+.headerWrite {
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--ink-3);
+    transition: color 0.15s ease;
 }
 
-.none {
-    display: none !important;
-}
-
-@media (max-width: 720px) {
-    header {
-        padding: 0 14px;
-        grid-template-columns: 40px 1fr 40px;
-    }
-
-    header h1 {
-        font-size: 15px;
-    }
-}
+.headerWrite:hover { color: var(--ink); }
