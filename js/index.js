@@ -51,25 +51,6 @@ const getBoardItem = async (cursorValue = 0, sizeValue = ITEMS_PER_LOAD) => {
     return result.data;
 };
 
-/*
- * 상세 화면의 우측 단(같은 작가의 사진 · 이전/다음)이 쓰는 목록 문맥.
- * 피드가 이미 받아 둔 데이터라 추가 API 호출 없이 그대로 넘긴다.
- */
-const FEED_CONTEXT_KEY = 'leoPhotos.feedContext';
-let loadedPosts = [];
-
-const saveFeedContext = () => {
-    try {
-        sessionStorage.setItem(
-            FEED_CONTEXT_KEY,
-            JSON.stringify({ keyword: currentKeyword, sort: currentSort, posts: loadedPosts }),
-        );
-    } catch (error) {
-        // 저장 공간이 없어도 피드 자체는 계속 동작해야 한다.
-        console.warn('Feed context was not saved:', error);
-    }
-};
-
 const setBoardItem = posts => {
     const boardList = document.querySelector('.boardList');
     if (!boardList || !posts) return;
@@ -98,16 +79,6 @@ const setBoardItem = posts => {
         .join('');
 
     boardList.innerHTML += itemsHtml;
-
-    loadedPosts = loadedPosts.concat(
-        posts.map(post => ({
-            postId: post.post_id,
-            title: post.title,
-            imageUrl: post.image_url,
-            writer: post.author ? post.author.nickname : null,
-        })),
-    );
-    saveFeedContext();
 };
 
 // 빈 화면은 다음 행동으로의 초대. 검색 결과 없음과 아직 아무것도 없음은 다른 상황이다.
@@ -166,7 +137,6 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         if (reset) {
             cursor = 0;
             isEnd = false;
-            loadedPosts = [];
             resetBoardList();
         }
 

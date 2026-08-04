@@ -45,104 +45,6 @@ const getBoardDetail = async postId => {
     return data.post;
 };
 
-const FEED_CONTEXT_KEY = 'leoPhotos.feedContext';
-
-const readFeedContext = () => {
-    try {
-        const raw = sessionStorage.getItem(FEED_CONTEXT_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed.posts) ? parsed.posts : null;
-    } catch (error) {
-        return null;
-    }
-};
-
-const asideThumbnail = post => {
-    const link = document.createElement('a');
-    link.href = `/html/board.html?id=${post.postId}`;
-
-    const image = document.createElement('img');
-    image.src = resolveImageUrl(post.imageUrl, DEFAULT_PROFILE_IMAGE);
-    image.alt = '';
-    image.loading = 'lazy';
-
-    const caption = document.createElement('span');
-    caption.textContent = post.title;
-
-    link.appendChild(image);
-    link.appendChild(caption);
-    return link;
-};
-
-const adjacentButton = (post, direction) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.id = direction === 'prev' ? 'prevPost' : 'nextPost';
-
-    const label = document.createElement('small');
-    label.textContent = direction === 'prev' ? '← 이전' : '다음 →';
-
-    const title = document.createElement('strong');
-    title.textContent = post.title;
-
-    button.appendChild(label);
-    button.appendChild(title);
-    button.addEventListener('click', () => {
-        location.href = `/html/board.html?id=${post.postId}`;
-    });
-
-    return button;
-};
-
-/*
- * 우측 단 — 같은 작가의 사진과 앞뒤 이동.
- * 피드가 sessionStorage 에 남긴 목록을 그대로 쓴다. 추가 API 호출이 없다.
- * 목록을 거치지 않고 바로 들어온 경우에는 기준이 될 순서가 없으므로 단을 접는다.
- */
-const setDetailAside = data => {
-    const aside = document.querySelector('.detailAside');
-    if (!aside) return;
-
-    const posts = readFeedContext();
-    const writer = data.author ? data.author.nickname : null;
-    const currentId = data.post_id;
-
-    if (!posts || !writer) return;
-
-    const currentIndex = posts.findIndex(post => post.postId === currentId);
-
-    const sameAuthor = posts
-        .filter(post => post.writer === writer && post.postId !== currentId)
-        .slice(0, 3);
-
-    const previous = currentIndex > 0 ? posts[currentIndex - 1] : null;
-    const next =
-        currentIndex >= 0 && currentIndex < posts.length - 1
-            ? posts[currentIndex + 1]
-            : null;
-
-    if (!sameAuthor.length && !previous && !next) return;
-
-    const titleElement = aside.querySelector('.asideTitle');
-    const moreElement = aside.querySelector('.authorMore');
-    const adjacentElement = aside.querySelector('.adjacent');
-
-    if (sameAuthor.length) {
-        titleElement.textContent = `${writer}의 사진`;
-        sameAuthor.forEach(post => moreElement.appendChild(asideThumbnail(post)));
-    } else {
-        titleElement.remove();
-        moreElement.remove();
-    }
-
-    if (previous) adjacentElement.appendChild(adjacentButton(previous, 'prev'));
-    if (next) adjacentElement.appendChild(adjacentButton(next, 'next'));
-    if (!previous && !next) adjacentElement.remove();
-
-    aside.classList.remove('isHidden');
-};
-
 const setBoardDetail = data => {
     // 헤드 정보
     const titleElement = document.querySelector('.title');
@@ -217,8 +119,6 @@ const setBoardDetail = data => {
 
     const commentCountElement = document.querySelector('.commentCount h3');
     commentCountElement.textContent = data.comment_count.toLocaleString();
-
-    setDetailAside(data);
 };
 
 const setBoardModify = async data => {
