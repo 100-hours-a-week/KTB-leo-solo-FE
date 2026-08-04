@@ -57,6 +57,12 @@ const setBoardDetail = data => {
     const formattedDate = `${date.getFullYear()}-${padTo2Digits(date.getMonth() + 1)}-${padTo2Digits(date.getDate())} ${padTo2Digits(date.getHours())}:${padTo2Digits(date.getMinutes())}:${padTo2Digits(date.getSeconds())}`;
     createdAtElement.textContent = formattedDate;
 
+    // 촬영 시각은 표제 위 눈썹 활자로도 올라간다 (.head::before 가 attr 로 읽는다)
+    const headElement = document.querySelector('.head');
+    if (headElement) {
+        headElement.dataset.stamp = `${date.getFullYear()}.${padTo2Digits(date.getMonth() + 1)}.${padTo2Digits(date.getDate())} ${padTo2Digits(date.getHours())}:${padTo2Digits(date.getMinutes())}`;
+    }
+
     imgElement.src = resolveImageUrl(
         data.author ? data.author.profile_image_url : null,
         DEFAULT_PROFILE_IMAGE,
@@ -74,7 +80,7 @@ const setBoardDetail = data => {
         contentImgElement.appendChild(img);
     } else {
         contentImgElement.classList.add('isEmpty');
-        contentImgElement.textContent = 'No photo';
+        contentImgElement.textContent = '사진 없음';
     }
     const contentElement = document.querySelector('.content');
     contentElement.textContent = data.content;
@@ -151,14 +157,14 @@ const getBoardComment = async id => {
     return data.comments || [];
 };
 
-const setBoardComment = (comments, postId) => {
+const setBoardComment = (comments, postId, postAuthorNickname = null) => {
     const commentListElement = document.querySelector('.commentList');
     if (!commentListElement) return;
 
     commentListElement.innerHTML = '';
 
     comments.forEach(comment => {
-        const item = CommentItem(comment, postId);
+        const item = CommentItem(comment, postId, postAuthorNickname);
         commentListElement.appendChild(item);
     });
 };
@@ -190,10 +196,8 @@ const inputComment = async () => {
     }
     if (textareaElement.value === '') {
         commentBtnElement.disabled = true;
-        commentBtnElement.style.opacity = '0.45';
     } else {
         commentBtnElement.disabled = false;
-        commentBtnElement.style.opacity = '1';
     }
 };
 
@@ -221,7 +225,7 @@ const init = async () => {
             DEFAULT_PROFILE_IMAGE,
         );
 
-        prependChild(document.body, Header('Leo Photos', 2, profileImage));
+        prependChild(document.body, Header(profileImage));
 
         const pageId = getQueryString('id');
 
@@ -230,7 +234,13 @@ const init = async () => {
         setBoardModify(pageData);
         setBoardDetail(pageData);
 
-        getBoardComment(pageId).then(comments => setBoardComment(comments, pageId));
+        getBoardComment(pageId).then(comments =>
+            setBoardComment(
+                comments,
+                pageId,
+                pageData.author ? pageData.author.nickname : null,
+            ),
+        );
     } catch (error) {
         console.error(error);
     }

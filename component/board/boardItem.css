@@ -1,206 +1,115 @@
-.boardItem {
+/*
+ * 프린트 — 지면에 직접 놓인 사진 한 장.
+ * 카드도 테두리도 그림자도 없다. 표제는 명조, 캡션은 산세리프, 수치는 모노.
+ */
+
+.printLink { display: block; color: inherit; }
+.print { display: block; }
+
+.printWindow {
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    color: var(--text);
+    background: var(--ground-sunk);
+    line-height: 0;
 }
 
-/* ---- 사진 카드: 사진만 보이고, 정보는 호버 오버레이 ---- */
+.printImage { width: 100%; height: auto; }
 
-.boardItem.hasPhoto {
-    position: relative;
-    background: #141414;
+/* ---- 표제 단 ---- */
+
+.printLabel { min-width: 0; }
+
+.printIndex {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
 }
 
-.photoCardMedia {
-    width: 100%;
-    background: var(--surface-2);
+.printTitle {
+    margin-top: 13px;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--ink);
+    word-break: keep-all;
+    text-wrap: pretty;
 }
 
-.photoCardMedia img {
-    width: 100%;
-    height: auto;
-    max-height: 620px;
-    object-fit: cover;
-    transition: transform 0.4s ease;
+.printLink:hover .printTitle,
+.printLink:focus-visible .printTitle {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
 }
 
-.boardItem.hasPhoto:hover .photoCardMedia img {
-    transform: scale(1.025);
-}
-
-.photoCardOverlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 5px;
-    padding: 12px 13px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.62) 100%);
-    color: #fff;
-    opacity: 0;
-    transition: opacity 0.22s ease;
-}
-
-.boardItem.hasPhoto:hover .photoCardOverlay,
-a:focus-visible .photoCardOverlay {
-    opacity: 1;
-}
-
-.photoCardOverlay .title {
-    font-family: inherit;
-    color: #fff;
-    font-size: 14px;
-    line-height: 1.45;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    overflow: hidden;
+.printExcerpt {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.9;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    text-wrap: pretty;
 }
 
-.photoCardOverlay .photoCardMeta {
+/* 크레딧 한 줄 — 작성자 · 날짜 · 좋아요. 아바타는 쓰지 않는다. */
+.printMeta {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 18px;
+    font-family: var(--font-mono);
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.92);
-    min-width: 0;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
 }
 
-.photoCardOverlay .photoCardMeta img {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex: none;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-}
+.printAvatar { display: none; }
 
-.photoCardOverlay .photoCardMeta .writer {
-    font-weight: 500;
+.printWriter {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.photoCardOverlay .photoCardMeta .date {
-    flex: none;
-    color: rgba(255, 255, 255, 0.66);
-}
-
-.photoCardOverlay .photoCardMeta .date::before {
+.printDate::before,
+.printCount::before {
     content: '·';
-    margin-right: 6px;
+    margin-right: 8px;
 }
 
-.photoCardOverlay .info {
-    display: flex;
-    flex-wrap: wrap;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.68);
-}
+.printCounts { display: inline-flex; gap: 8px; }
+.printCount { display: inline-flex; align-items: baseline; gap: 4px; }
+.printCount svg { display: none; }
+.printCount::after { content: attr(data-label); }
 
-.photoCardOverlay .info span + span::before {
-    content: '·';
-    margin: 0 5px;
-}
+/* ---- 사진 없는 글 ---- */
 
-/* 터치 기기: 호버가 없으므로 오버레이 하단부를 항상 표시 */
-@media (hover: none) {
-    .photoCardOverlay {
-        opacity: 1;
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6) 100%);
-    }
-
-    .photoCardMedia img {
-        transition: none;
-    }
-}
-
-/* ---- 텍스트 카드 (이미지 없는 글) ---- */
-
-.boardItem.isTextOnly {
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--accent);
-    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-    background: var(--surface);
-    transition: border-color 0.15s ease;
-}
-
-.boardItem.isTextOnly:hover {
-    border-color: var(--line-dark);
-    border-top-color: var(--accent);
-}
-
-.photoCardBody {
-    padding: 20px 18px 16px;
-}
-
-.boardItem.isTextOnly .title {
-    font-family: inherit;
-    color: var(--text);
-    font-size: 16px;
-    line-height: 1.45;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-}
-
-.boardItem.isTextOnly .excerpt {
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 13.5px;
-    line-height: 1.7;
-    letter-spacing: -0.01em;
-}
-
-.boardItem.isTextOnly .photoCardMeta {
+.noteWindow {
     display: flex;
     align-items: center;
-    gap: 7px;
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12px;
-    min-width: 0;
+    min-height: 260px;
+    padding: 40px 36px;
+    background: var(--ground-sunk);
+    line-height: normal;
 }
 
-.boardItem.isTextOnly .photoCardMeta img {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex: none;
-}
-
-.boardItem.isTextOnly .photoCardMeta .writer {
-    color: var(--text);
-    font-weight: 500;
+.noteExcerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 8;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.boardItem.isTextOnly .photoCardMeta .date {
-    flex: none;
-}
-
-.boardItem.isTextOnly .photoCardMeta .date::before {
-    content: '·';
-    margin-right: 7px;
-}
-
-.boardItem.isTextOnly .info {
-    display: flex;
-    flex-wrap: wrap;
-    margin-top: 8px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.boardItem.isTextOnly .info span + span::before {
-    content: '·';
-    margin: 0 6px;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 2;
+    color: var(--ink-2);
+    word-break: keep-all;
 }

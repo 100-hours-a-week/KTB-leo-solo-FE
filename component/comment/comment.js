@@ -4,7 +4,7 @@ import { deleteComment, updateComment } from '../../api/commentRequest.js';
 
 const DEFAULT_PROFILE_IMAGE = '../public/image/profile/default.jpg';
 
-const CommentItem = (data, postId) => {
+const CommentItem = (data, postId, postAuthorNickname = null) => {
     const commentId = data.comment_id;
 
     const CommentDelete = () => {
@@ -28,7 +28,7 @@ const CommentItem = (data, postId) => {
         const p = commentInfoWrap.querySelector('p');
         if (!p) return;
         // 현재 댓글 내용 저장
-        const originalContent = p.innerHTML.replace(/<br>/g, '\n');
+        const originalContent = p.textContent;
 
         // textarea 생성 및 설정
         const textarea = document.createElement('textarea');
@@ -93,6 +93,13 @@ const CommentItem = (data, postId) => {
     const commentItem = document.createElement('div');
     commentItem.className = 'commentItem';
 
+    // 사진을 올린 사람이 직접 단 답글은 들여 쓰고 좌측에 괘선을 세운다.
+    const writtenByPhotoAuthor =
+        Boolean(postAuthorNickname) &&
+        Boolean(data.author) &&
+        data.author.nickname === postAuthorNickname;
+    if (writtenByPhotoAuthor) commentItem.classList.add('isAuthor');
+
     const picture = document.createElement('picture');
 
     const img = document.createElement('img');
@@ -108,6 +115,8 @@ const CommentItem = (data, postId) => {
 
     const infoDiv = document.createElement('div');
     infoDiv.className = 'commentInfoHeader';
+
+    infoDiv.appendChild(picture);
 
     const h3 = document.createElement('h3');
     h3.textContent = data.author ? data.author.nickname : '';
@@ -136,12 +145,11 @@ const CommentItem = (data, postId) => {
     }
 
     const p = document.createElement('p');
-    p.innerHTML = data.content.replace(/(?:\r\n|\r|\n)/g, '<br>');
+    p.textContent = data.content;
 
     commentInfoWrap.appendChild(infoDiv);
     commentInfoWrap.appendChild(p);
 
-    commentItem.appendChild(picture);
     commentItem.appendChild(commentInfoWrap);
 
     return commentItem;

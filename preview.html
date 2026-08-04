@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f4" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/index.css" />
+    <title>디자인 리뷰 · 피드 · Leo Photos</title>
+    <style>
+        /* 리뷰 안내 띠 — 검토 대상 레이아웃에 간섭하지 않도록 화면 하단 고정. */
+        body { padding-bottom: 58px; }
+        .reviewNote {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 200;
+            margin: 0;
+            padding: 12px 18px;
+            background: var(--ink);
+            color: rgba(251, 251, 250, 0.72);
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        .reviewNote b { color: #fbfbfa; font-weight: 600; }
+        .reviewNote a { color: #fbfbfa; text-decoration: underline; text-underline-offset: 3px; }
+    </style>
+</head>
+<body>
+<section class="wrap feedPage">
+    <section class="feedMasthead">
+        <h2>새로 올라온 사진</h2>
+        <p class="mastheadDate" id="mastheadDate"></p>
+    </section>
+
+    <section class="feedTop">
+        <div class="searchBox">
+            <svg class="searchIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                <line x1="16.65" y1="16.65" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></line>
+            </svg>
+            <input id="searchInput" class="searchInput" type="text" placeholder="제목, 내용, 작성자 검색" aria-label="게시글 검색" />
+            <button class="searchButton" type="button">검색</button>
+        </div>
+        <a href="#" id="writeLink">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+            사진 올리기
+        </a>
+    </section>
+
+    <section class="boardList" aria-label="사진 게시글 목록"></section>
+
+    <footer class="feedFooter">
+        <span>Leo Photos</span>
+        <button type="button" id="feedMore">더 보기</button>
+    </footer>
+</section>
+
+<p class="reviewNote">
+    <b>디자인 리뷰용 화면</b> — 백엔드 없이 보는 용도입니다.     사진은 확인용으로 생성한 이미지이고, 마크업·CSS·컴포넌트는 실제 피드와 동일합니다.
+    상세 화면은 <a href="/preview-detail.html">preview-detail.html</a>
+</p>
+
+<script type="module">
+    import BoardItem from '/component/board/boardItem.js';
+    import Header from '/component/header/header.js';
+    import { prependChild } from '/utils/function.js';
+    import { plate, avatar, samples } from '/preview-sample.js';
+
+    const dayMs = 86400000;
+
+    document.querySelector('.boardList').innerHTML = samples
+        .map((s, i) =>
+            BoardItem({
+                postId: s.postId,
+                date: new Date(Date.now() - s.days * dayMs).toISOString(),
+                title: s.title,
+                content: s.content || '',
+                imageUrl: s.w ? plate(s) : null,
+                profileImageUrl: avatar(s.tone[0], s.tone[1]),
+                writer: s.writer,
+                commentCount: s.commentCount,
+                likeCount: s.likeCount,
+            }, i),
+        )
+        .join('');
+
+    prependChild(document.body, Header(avatar('#4a5057', '#767d85')));
+
+    const today = new Date();
+    const weekday = ['일', '월', '화', '수', '목', '금', '토'][today.getDay()];
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('mastheadDate').textContent =
+        `${today.getFullYear()}.${pad(today.getMonth() + 1)}.${pad(today.getDate())} (${weekday})`;
+</script>
+</body>
+</html>

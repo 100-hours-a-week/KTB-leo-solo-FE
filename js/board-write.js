@@ -49,10 +49,8 @@ const observeSignupData = () => {
     const { title, content } = boardWrite;
     if (!title || !content || title === '' || content === '') {
         submitButton.disabled = true;
-        submitButton.style.opacity = '0.42';
     } else {
         submitButton.disabled = false;
-        submitButton.style.opacity = '1';
     }
 };
 
@@ -267,7 +265,7 @@ const init = async () => {
         DEFAULT_PROFILE_IMAGE,
     );
 
-    prependChild(document.body, Header('Leo Photos', 1, profileImage));
+    prependChild(document.body, Header(profileImage));
 
     if (modifyId) {
         isModifyMode = true;
