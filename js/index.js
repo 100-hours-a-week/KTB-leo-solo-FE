@@ -64,6 +64,10 @@ const updateSearchStatus = () => {
     const wrap = document.querySelector('.wrap');
     if (wrap) wrap.classList.toggle('isSearching', searching);
 
+    // 정렬은 검색 결과에만 적용되므로, 검색 중이 아니면 감춘다.
+    const sortField = document.querySelector('.sortField');
+    if (sortField) sortField.classList.toggle('isHidden', !searching);
+
     const status = document.querySelector('.searchStatus');
     if (!status) return;
 
