@@ -139,7 +139,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 56px 26px;
-    padding: 56px var(--edge) 70px;
+    padding: 56px var(--edge) 0;   /* 아래 여백은 .loadMore가 맡는다 */
 }
 
 /* 열마다 리듬을 준다: 2열은 붉은 오프셋 블록, 3열은 세로 판형 */
@@ -199,17 +199,73 @@
     opacity: 0.78;
 }
 
-.redPanelFoot {
+/*
+ * 패널은 그리드 "위"에 있다(표지 바로 아래).
+ * 무한 스크롤을 쓰기 때문에 지면 끝은 사용자가 도달하지 못하는 자리가 됐다.
+ * 따라서 패널 안에 푸터를 두지 않는다. 마침표는 아래 .feedFooter가 맡는다.
+ */
+.redPanelInner { padding: 40px 0 42px; }
+
+/* ---- 더 보기 · 무한 스크롤 ----
+ * 처음 2페이지는 명시적 버튼으로 넘긴다(사용자가 "더 볼지"를 한 번은 고르게).
+ * 3페이지째부터 .loadMore에 isAuto가 붙어 버튼이 사라지고 관찰자가 이어붙인다.
+ */
+
+.loadMore {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 0 var(--edge);
+    padding: 56px 0 70px;
+}
+
+.loadMoreBtn {
+    height: 48px;
+    padding: 0 34px;
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: opacity 0.15s ease;
+}
+
+.loadMoreBtn:hover { opacity: 0.86; }
+
+.loadMoreNote {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+/* 자동 구간 — 버튼을 감추고 관찰 지점만 남긴다 */
+.loadMore.isAuto .loadMoreBtn { display: none; }
+.loadMore.isAuto { padding: 34px 0; }
+
+/* 마지막 — 관찰자를 끊고 마침표를 찍는다 */
+.loadMore.isDone { display: none; }
+
+.feedFooter {
     display: flex;
     justify-content: space-between;
-    margin-top: 34px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(247, 242, 236, 0.4);
+    gap: 16px;
+    margin: 0 var(--edge);
+    padding: 14px 0 40px;
+    border-top: 1px solid var(--rule-strong);
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+    color: var(--ink-3);
 }
+
+.feedFooter .brand { color: var(--ink); }
 
 /* 검색 결과는 표지를 감춘다 */
 .isSearching .cover { display: none; }
@@ -307,18 +363,3 @@
     .boardList { grid-template-columns: repeat(2, 1fr); }
     .redPanelGrid { grid-template-columns: repeat(2, 1fr); }
 }
-
-/* 붉은 패널 푸터의 '더 보기 →' 와, 다 불러온 뒤 그 자리에 남는 판의 끝 */
-.redPanelFoot button {
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    transition: opacity 0.15s ease;
-}
-
-.redPanelFoot button:hover { opacity: 0.7; }
-
-.redPanelFoot .volEnd { color: rgba(247, 242, 236, 0.6); }

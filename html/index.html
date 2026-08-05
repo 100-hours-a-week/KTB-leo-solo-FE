@@ -15,6 +15,10 @@
     <title>Leo Photos</title>
 </head>
 <body>
+<!--
+  지면 순서: 헤더 → 표지 → 검색 줄 → 붉은 패널 → 그리드 → 더 보기 → 푸터.
+  붉은 패널은 색면이 화면 전폭을 채워야 해서 .wrap 바깥에 둔다.
+-->
 <div class="wrap feedPage">
     <span class="trim isLeft" aria-hidden="true"></span>
     <span class="trim isRight" aria-hidden="true"></span>
@@ -77,8 +81,6 @@
         <span class="resultCount"></span>
         <button type="button" class="searchClear">지우기 ×</button>
     </div>
-
-    <div class="boardList" aria-label="사진 게시글 목록"></div>
 </div>
 
 <section class="redPanel isHidden" aria-label="많이 담긴 사진">
@@ -86,15 +88,25 @@
         <div class="redPanelHead">
             <span>많이 담긴 사진</span>
             <span>Most liked</span>
-            <span class="redPanelCount"></span>
+            <span class="redPanelRange"></span>
         </div>
         <div class="redPanelGrid"></div>
-        <div class="redPanelFoot">
-            <span>Leo Photos</span>
-            <button type="button" id="feedMore">더 보기 →</button>
-        </div>
     </div>
 </section>
+
+<div class="wrap feedPage">
+    <div class="boardList" aria-label="사진 게시글 목록"></div>
+
+    <div class="loadMore isDone">
+        <button type="button" class="loadMoreBtn">더 보기 →</button>
+        <span class="loadMoreNote"></span>
+    </div>
+
+    <footer class="feedFooter">
+        <span class="brand">Leo Photos</span>
+        <span class="feedEnd"></span>
+    </footer>
+</div>
 
 <div class="background"></div>
 </body>

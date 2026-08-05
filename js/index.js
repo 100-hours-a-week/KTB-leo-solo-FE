@@ -13,6 +13,8 @@ import { getPosts, searchPosts } from '../api/indexRequest.js';
 const DEFAULT_PROFILE_IMAGE = '/public/profile_default.svg';
 const HTTP_NOT_AUTHORIZED = 401;
 const RED_PANEL_DAYS = 7;
+// 처음 두 페이지는 사용자가 '더 볼지'를 직접 고르게 하고, 그 뒤부터 자동으로 잇는다.
+const MANUAL_PAGES = 2;
 const ITEMS_PER_LOAD = 12;
 const DEFAULT_SORT = 'recent';
 const COVER_LEAD_LENGTH = 84;
@@ -27,6 +29,8 @@ let isProcessing = false;
 // 표지가 목록의 첫 글을 가져가므로, 일련번호를 위해 전체 순서를 들고 있어야 한다.
 let loadedPosts = [];
 let isCoverTaken = false;
+let pagesLoaded = 0;
+let autoObserver = null;
 
 const isSearching = () => currentKeyword.trim().length > 0;
 
@@ -61,8 +65,8 @@ const updateSearchStatus = () => {
     const searching = isSearching();
 
     // 검색 중에는 표지를 접는다. 검색 결과에는 '오늘의 한 장'이 없다.
-    const wrap = document.querySelector('.wrap');
-    if (wrap) wrap.classList.toggle('isSearching', searching);
+    // 지면이 .wrap 두 덩이로 나뉘어 있어 공통 조상인 body 에 표시를 건다.
+    document.body.classList.toggle('isSearching', searching);
 
     // 정렬은 검색 결과에만 적용되므로, 검색 중이 아니면 감춘다.
     const sortField = document.querySelector('.sortField');
@@ -158,7 +162,8 @@ const setRedPanel = () => {
         return;
     }
 
-    panel.querySelector('.redPanelCount').textContent = `${loadedPosts.length} frames`;
+    panel.querySelector('.redPanelRange').textContent =
+        pool === recent ? '최근 7일' : '전체 기간';
     grid.innerHTML = top
         .map(
             post => `
@@ -286,6 +291,8 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         if (reset) {
             cursor = 0;
             isEnd = false;
+            pagesLoaded = 0;
+            stopAutoLoad();
             resetBoardList();
         }
 
@@ -300,6 +307,7 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         }
 
         setBoardItem(posts);
+        pagesLoaded += 1;
 
         cursor = pagination.next_cursor;
         isEnd = !pagination.has_next;
@@ -314,29 +322,62 @@ const loadBoardItems = async ({ reset = false } = {}) => {
     }
 };
 
-// 남은 항목이 없으면 링크를 지우고 그 자리에 판의 끝을 적는다.
-const updateMoreVisibility = () => {
-    const foot = document.querySelector('.redPanelFoot');
-    if (!foot) return;
-
-    const moreButton = foot.querySelector('#feedMore');
-    const endMark = foot.querySelector('.volEnd');
-
-    if (isEnd) {
-        if (moreButton) moreButton.remove();
-        if (!endMark) {
-            const mark = document.createElement('span');
-            mark.className = 'volEnd';
-            mark.textContent = 'Vol. 1 · 끝';
-            foot.appendChild(mark);
-        }
-    } else if (endMark) {
-        endMark.remove();
+/*
+ * 페이징은 혼합이다.
+ *  1~2페이지 : 버튼으로 넘긴다 — 더 볼지를 한 번은 사용자가 고르게.
+ *  3페이지~  : isAuto 가 붙어 버튼이 사라지고 관찰자가 이어붙인다.
+ *  끝        : isDone 으로 요소를 걷고 푸터에 마침표를 찍는다.
+ */
+const stopAutoLoad = () => {
+    if (autoObserver) {
+        autoObserver.disconnect();
+        autoObserver = null;
     }
 };
 
+const startAutoLoad = () => {
+    const loadMore = document.querySelector('.loadMore');
+    if (!loadMore || autoObserver || typeof IntersectionObserver === 'undefined') return;
+
+    autoObserver = new IntersectionObserver(
+        entries => {
+            if (entries.some(entry => entry.isIntersecting)) loadBoardItems();
+        },
+        { rootMargin: '400px 0px' },
+    );
+    autoObserver.observe(loadMore);
+};
+
+const updateMoreVisibility = () => {
+    const loadMore = document.querySelector('.loadMore');
+    const footEnd = document.querySelector('.feedEnd');
+    if (!loadMore) return;
+
+    if (isEnd) {
+        stopAutoLoad();
+        loadMore.classList.add('isDone');
+        loadMore.classList.remove('isAuto');
+        if (footEnd) footEnd.textContent = pagesLoaded ? 'Vol. 1 · 끝' : '';
+        return;
+    }
+
+    loadMore.classList.remove('isDone');
+    if (footEnd) footEnd.textContent = '';
+
+    const isAuto = pagesLoaded >= MANUAL_PAGES;
+    loadMore.classList.toggle('isAuto', isAuto);
+
+    const note = loadMore.querySelector('.loadMoreNote');
+    if (note) {
+        note.textContent = isAuto ? '' : `Page ${pagesLoaded} / ${MANUAL_PAGES}`;
+    }
+
+    if (isAuto) startAutoLoad();
+    else stopAutoLoad();
+};
+
 const addMoreEvent = () => {
-    const moreButton = document.querySelector('#feedMore');
+    const moreButton = document.querySelector('.loadMoreBtn');
     if (moreButton) moreButton.addEventListener('click', () => loadBoardItems());
 };
 
