@@ -1,10 +1,8 @@
 import { changePassword } from '../api/modifyPasswordRequest.js';
 import Dialog from '../component/dialog/dialog.js';
-import Header from '../component/header/header.js';
 import {
     authCheck,
     getServerUrl,
-    prependChild,
     resolveImageUrl,
     validPassword,
 } from '../utils/function.js';
@@ -44,10 +42,10 @@ const blurEventHandler = async (event, uid) => {
         const value = event.target.value;
         const isValidPassword = validPassword(value);
         const helperElement = document.querySelector(
-            `.inputBox p[name="${uid}"]`,
+            `.formHelp[name="${uid}"]`,
         );
         const helperElementCheck = document.querySelector(
-            `.inputBox p[name="pwck"]`,
+            `.formHelp[name="pwck"]`,
         );
 
         if (!helperElement) return;
@@ -66,7 +64,7 @@ const blurEventHandler = async (event, uid) => {
     } else if (uid == 'pwck') {
         const value = event.target.value;
         const helperElement = document.querySelector(
-            `.inputBox p[name="${uid}"]`,
+            `.formHelp[name="${uid}"]`,
         );
         // pw 입력란의 현재 값
         const password = modifyData.password;
@@ -110,15 +108,12 @@ const modifyPassword = async () => {
         localStorage.clear();
         location.href = '/html/login.html';
     } else {
-        Dialog('비밀번호 변경 실패', () => {
-            location.href = '/html/modifyPassword.html';
-        });
+        Dialog('비밀번호를 바꾸지 못했습니다', '잠시 후 다시 시도해 주세요.');
     }
 };
 
 const init = () => {
     button.addEventListener('click', modifyPassword);
-    prependChild(document.querySelector('.wrap') || document.body, Header(profileImage));
     addEventForInputElements();
     observeData();
 };

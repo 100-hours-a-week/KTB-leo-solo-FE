@@ -9,17 +9,18 @@ const CommentItem = (data, postId, postAuthorNickname = null) => {
 
     const CommentDelete = () => {
         Dialog(
-            '댓글을 삭제하시겠습니까?',
-            '삭제한 내용은 복구 할 수 없습니다.',
+            '댓글을 삭제할까요',
+            '삭제한 댓글은 복구할 수 없습니다.',
             async () => {
                 const { ok } = await deleteComment(commentId);
                 if (!ok) {
-                    Dialog('삭제 실패', '댓글 삭제에 실패하였습니다.');
+                    Dialog('삭제하지 못했습니다', '잠시 후 다시 시도해 주세요.');
                     return;
                 }
 
                 location.href = '/html/board.html?id=' + postId;
             },
+            { danger: true, confirmLabel: '삭제' },
         );
     };
 

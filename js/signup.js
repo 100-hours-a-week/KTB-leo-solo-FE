@@ -1,8 +1,6 @@
 import Dialog from '../component/dialog/dialog.js';
-import Header from '../component/header/header.js';
 import {
     authCheckReverse,
-    prependChild,
     validEmail,
     validPassword,
     validNickname,
@@ -87,7 +85,7 @@ const inputEventHandler = async (event, uid) => {
         const file = event.target.files[0];
       
         const helperElement = document.querySelector(
-          `.inputBox p[name="${uid}"]`,
+          `.formHelp[name="${uid}"]`,
         );
       
         signupData.profile_image_url = '';
@@ -129,10 +127,10 @@ const inputEventHandler = async (event, uid) => {
         const value = event.target.value;
         const isValidPassword = validPassword(value);
         const helperElement = document.querySelector(
-            `.inputBox p[name="${uid}"]`,
+            `.formHelp[name="${uid}"]`,
         );
         const helperElementCheck = document.querySelector(
-            `.inputBox p[name="pwck"]`,
+            `.formHelp[name="pwck"]`,
         );
         const passwordCheckInput =
             document.querySelector('#pwck')?.value || '';
@@ -168,7 +166,7 @@ const inputEventHandler = async (event, uid) => {
     } else if (uid == 'pwck') {
         const value = event.target.value;
         const helperElement = document.querySelector(
-            `.inputBox p[name="${uid}"]`,
+            `.formHelp[name="${uid}"]`,
         );
         const password = signupData.password;
     
@@ -186,7 +184,7 @@ const inputEventHandler = async (event, uid) => {
         const value = event.target.value.trim();
         const isValidNickname = validNickname(value);
         const helperElement = document.querySelector(
-            `.inputBox p[name="${uid}"]`,
+            `.formHelp[name="${uid}"]`,
         );
     
         clearTimeout(nicknameCheckTimeoutId);
@@ -299,7 +297,6 @@ const observeSignupData = () => {
 
 const init = async () => {
     await authCheckReverse();
-    prependChild(document.querySelector('.wrap') || document.body, Header());
     observeSignupData();
     addEventForInputElements();
     signupClick();

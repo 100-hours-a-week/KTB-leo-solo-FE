@@ -47,8 +47,28 @@ const getQueryString = name => {
 
 const getBoardDetail = async postId => {
     const { ok, data } = await getPost(postId);
-    if (!ok) return new Error('게시글 정보를 가져오는데 실패하였습니다.');
+    if (!ok) return null;
     return data.post;
+};
+
+// 사라진 글에 들어온 경우 — 오류는 통보다. 검은 표제에 테두리 버튼.
+const setMissingState = () => {
+    const inner = document.querySelector('.detailInner');
+    if (!inner) return;
+
+    const head = inner.querySelector('.detailHead');
+    const panel = inner.querySelector('.detailPanel');
+    if (head) head.remove();
+    if (panel) panel.remove();
+
+    const block = document.createElement('div');
+    block.className = 'stateBlock isError';
+    block.innerHTML = `
+        <span class="label">Error 404</span>
+        <p class="headline">사라진 사진입니다</p>
+        <a class="btnGhost" href="/html/index.html">목록으로</a>
+    `;
+    inner.appendChild(block);
 };
 
 /* ---- 표제 · 본문 ---- */
@@ -253,14 +273,19 @@ const setBoardModify = async data => {
     const postId = getQueryString('id');
 
     document.querySelector('#deleteBtn').addEventListener('click', () => {
-        Dialog('게시글을 삭제하시겠습니까?', '삭제한 내용은 복구 할 수 없습니다.', async () => {
-            const { ok } = await deletePost(postId);
-            if (ok) {
-                window.location.href = '/html/index.html';
-            } else {
-                Dialog('삭제 실패', '게시글 삭제에 실패하였습니다.');
-            }
-        });
+        Dialog(
+            '사진을 삭제할까요',
+            '삭제하면 사진과 댓글이 함께 사라지고 복구할 수 없습니다.',
+            async () => {
+                const { ok } = await deletePost(postId);
+                if (ok) {
+                    window.location.href = '/html/index.html';
+                } else {
+                    Dialog('삭제하지 못했습니다', '잠시 후 다시 시도해 주세요.');
+                }
+            },
+            { danger: true, confirmLabel: '삭제' },
+        );
     });
 
     document.querySelector('#modifyBtn').addEventListener('click', () => {
@@ -336,6 +361,11 @@ const init = async () => {
 
         const pageId = getQueryString('id');
         const pageData = await getBoardDetail(pageId);
+
+        if (!pageData) {
+            setMissingState();
+            return;
+        }
 
         setBoardModify(pageData);
         setBoardDetail(pageData);

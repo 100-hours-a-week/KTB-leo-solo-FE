@@ -29,12 +29,20 @@ const titleInput = document.querySelector('#title');
 const contentInput = document.querySelector('#content');
 const imageInput = document.querySelector('#image');
 const imagePreviewText = document.getElementById('imagePreviewText');
-const uploadDrop = document.querySelector('.uploadDrop');
+const fileRow = document.querySelector('.fileRow');
+const fileName = document.querySelector('.fileName');
+const showFileRow = (text = '') => {
+    if (fileName) fileName.textContent = text;
+    if (fileRow) fileRow.classList.remove('isHidden');
+};
+const hideFileRow = () => {
+    if (fileRow) fileRow.classList.add('isHidden');
+};
+const uploadDrop = document.querySelector('.dropZone');
 const imagePreview = document.getElementById('imagePreview');
-const uploadEmpty = document.getElementById('uploadEmpty');
 let localPreviewUrl = null;
 const contentHelpElement = document.querySelector(
-    '.inputBox p[name="content"]',
+    '.formHelp[name="content"]',
 );
 
 const boardWrite = {
@@ -150,11 +158,10 @@ const changeEventHandler = async (event, uid) => {
         localPreviewUrl = URL.createObjectURL(file);
         if (imagePreview && uploadDrop) {
             imagePreview.src = localPreviewUrl;
-            uploadDrop.classList.add('hasImage');
+            uploadDrop.classList.add('hasFile');
         }
         if (imagePreviewText !== null) {
-            imagePreviewText.textContent = '업로드 처리 중...';
-            imagePreviewText.style.display = 'block';
+              showFileRow('업로드 처리 중…');
         }
       
         try {
@@ -166,14 +173,13 @@ const changeEventHandler = async (event, uid) => {
           localStorage.setItem('postFileUrl', imageUrl);
       
           if (imagePreviewText !== null) {
-            imagePreviewText.textContent = '선택한 사진 지우기';
-            imagePreviewText.style.display = 'block';
+              showFileRow(file ? file.name : '사진 1장');
           }
         } catch (error) {
           console.error('이미지 업로드 실패:', error);
       
           imageInput.value = '';
-          if (uploadDrop) uploadDrop.classList.remove('hasImage');
+          if (uploadDrop) uploadDrop.classList.remove('hasFile');
           if (imagePreview) imagePreview.removeAttribute('src');
       
           Dialog(
@@ -186,8 +192,8 @@ const changeEventHandler = async (event, uid) => {
     } else if (uid === 'imagePreviewText') {
         localStorage.removeItem('postFileUrl');
         imageInput.value = '';
-        imagePreviewText.style.display = 'none';
-        if (uploadDrop) uploadDrop.classList.remove('hasImage');
+          hideFileRow();
+        if (uploadDrop) uploadDrop.classList.remove('hasFile');
         if (imagePreview) imagePreview.removeAttribute('src');
         if (localPreviewUrl) {
             URL.revokeObjectURL(localPreviewUrl);
@@ -239,13 +245,12 @@ const setModifyData = data => {
     if (fileUrl) {
         if (imagePreview && uploadDrop) {
             imagePreview.src = resolveImageUrl(fileUrl);
-            uploadDrop.classList.add('hasImage');
+            uploadDrop.classList.add('hasFile');
         }
-        imagePreviewText.textContent = '선택한 사진 지우기';
-        imagePreviewText.style.display = 'block';
+        showFileRow('올려둔 사진');
         localStorage.setItem('postFileUrl', fileUrl);
     } else {
-        imagePreviewText.style.display = 'none';
+          hideFileRow();
     }
 
     boardWrite.title = data.title;
@@ -265,21 +270,27 @@ const init = async () => {
         DEFAULT_PROFILE_IMAGE,
     );
 
-    prependChild(document.querySelector('.wrap') || document.body, Header(profileImage));
+    prependChild(document.querySelector('.writeInner') || document.body, Header(profileImage));
 
     if (modifyId) {
         isModifyMode = true;
         modifyData = await getBoardModifyData(modifyId);
 
         if (!modifyData.is_author) {
-            Dialog('권한 없음', '권한이 없습니다.', () => {
-                window.location.href = '/';
-            });
+            Dialog(
+                '수정할 수 없습니다',
+                '내가 올린 사진만 수정할 수 있습니다.',
+                () => {
+                    window.location.href = '/html/index.html';
+                },
+                { notice: true, confirmLabel: '목록으로' },
+            );
         } else {
             setModifyData(modifyData);
         }
     }
 
+    observeSignupData();
     addEvent();
 };
 

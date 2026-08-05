@@ -1,4 +1,5 @@
 @import url('./common/layout.css');
+@import url('./common/form.css');
 @import url('../component/header/header.css');
 @import url('../component/comment/comment.css');
 
@@ -120,6 +121,20 @@
 .shareButton:hover { border-color: var(--accent); color: var(--accent); }
 
 .saveButton.is-active { border-color: var(--rule-strong); color: var(--ink); }
+
+/*
+ * 내 글일 때만 나오는 수정 · 삭제.
+ * 반응 줄과 같은 묶음이지만 margin-left:auto로 떨어뜨려 오조작을 막는다.
+ * 크레딧 줄이 아니라 이 자리다(.creditBar에 넣지 말 것).
+ */
+.ownerActions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+.ownerActions .btnGhost { height: 34px; padding: 0 14px; }
+
 
 /*
  * 좋아요 — 그리스펜슬 동그라미(기존 v3 자산). 붉은색이 accent와 같아
@@ -323,13 +338,10 @@
     .content, .comment { max-width: none; }
 }
 
-/* ------------------------------------------------------------------
- * 시안이 다루지 않은 부분 — 같은 규칙으로 맞춰 채웠다.
- * ------------------------------------------------------------------ */
-
+/* 본문 단이 그리드 안에서 넘치지 않도록 */
 .detailMain { min-width: 0; }
 
-/* 좋아요 버튼 안의 수치·라벨. 기본 h3/p 크기를 라벨 규격으로 되돌린다. */
+/* 좋아요 버튼 안의 수치·라벨 — 기본 h3/p 크기를 버튼 규격으로 되돌린다 */
 .likeButton h3,
 .likeButton p {
     font: inherit;
@@ -341,23 +353,3 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
 }
-
-/* 내 글일 때만 나오는 수정·삭제 — 크레딧 줄 아래 작은 라벨 */
-.mod {
-    display: flex;
-    gap: 16px;
-    margin-top: 12px;
-}
-
-.mod button {
-    background: transparent;
-    cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    transition: color 0.15s ease;
-}
-
-.mod button:hover { color: var(--accent); }

@@ -1,9 +1,7 @@
 import { checkNickname } from '../api/signupRequest.js';
 import Dialog from '../component/dialog/dialog.js';
-import Header from '../component/header/header.js';
 import {
     authCheck,
-    prependChild,
     getServerUrl,
     resolveImageUrl,
     validNickname,
@@ -16,9 +14,9 @@ const nicknameInputElement = document.querySelector('#nickname');
 const profileInputElement = document.querySelector('#profile');
 const withdrawBtnElement = document.querySelector('#withdrawBtn');
 const nicknameHelpElement = document.querySelector(
-    '.inputBox p[name="nickname"]',
+    '.formHelp[name="nickname"]',
 );
-const resultElement = document.querySelector('.inputBox p[name="result"]');
+const resultElement = document.querySelector('.formHelp[name="result"]');
 const modifyBtnElement = document.querySelector('#signupBtn');
 const profilePreview = document.querySelector('#profilePreview');
 const removeProfileButton = document.querySelector('#removeProfileButton');
@@ -192,14 +190,15 @@ const deleteAccount = async () => {
             }
             location.href = '/html/login.html';
         } else {
-            Dialog('회원 탈퇴 실패', '회원 탈퇴에 실패했습니다.');
+            Dialog('탈퇴하지 못했습니다', '잠시 후 다시 시도해 주세요.');
         }
     };
 
     Dialog(
-        '회원탈퇴 하시겠습니까?',
-        '작성된 게시글과 댓글은 삭제 됩니다.',
+        '계정을 삭제할까요',
+        '올린 사진과 남긴 댓글이 모두 사라지고 복구할 수 없습니다.',
         callback,
+        { danger: true, confirmLabel: '탈퇴' },
     );
 };
 
@@ -271,8 +270,6 @@ const displayToastFromStorage = () => {
 const init = () => {
     const profileImage =
         resolveImageUrl(authData.data.profile_image_url, DEFAULT_PROFILE_IMAGE);
-
-    prependChild(document.querySelector('.wrap') || document.body, Header(profileImage));
     setData(authData.data);
     observeData();
     addEvent();

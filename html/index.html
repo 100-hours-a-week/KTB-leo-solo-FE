@@ -49,26 +49,34 @@
         </div>
     </section>
 
-    <!-- 시안에 검색 UI 가 없어 같은 라벨 규칙(모노 10px 대문자)에 맞춰 넣었다 -->
-    <section class="feedTools">
-        <div class="searchBox">
-            <input
-                id="searchInput"
-                class="searchInput"
-                type="text"
-                placeholder="제목 · 내용 · 작성자"
-                aria-label="게시글 검색"
-                minlength="2"
-            />
-            <button class="searchButton" type="button">Search</button>
-        </div>
-        <div class="sortRow isHidden" id="searchSortRow" aria-hidden="true">
-            <select id="searchSortSelect" class="sortSelect" aria-label="검색 정렬">
-                <option value="recent">최신순</option>
-                <option value="relevance">정확도순</option>
+    <div class="searchRow">
+        <label class="formField searchField">
+            <span class="formLabel">제목 · 내용 · 작성자</span>
+            <span class="searchInputWrap">
+                <input
+                    id="searchInput"
+                    class="searchInput"
+                    type="text"
+                    placeholder="검색어를 입력하세요"
+                    aria-label="게시글 검색"
+                />
+                <button type="button" class="searchSubmit">Search →</button>
+            </span>
+        </label>
+        <label class="formField">
+            <span class="formLabel">정렬</span>
+            <select id="searchSortSelect" class="formSelect" aria-label="검색 정렬">
+                <option value="recent">최신순 / Newest</option>
+                <option value="relevance">정확도순 / Relevance</option>
             </select>
-        </div>
-    </section>
+        </label>
+    </div>
+
+    <div class="searchStatus isHidden">
+        <span class="keyword"></span>
+        <span class="resultCount"></span>
+        <button type="button" class="searchClear">지우기 ×</button>
+    </div>
 
     <div class="boardList" aria-label="사진 게시글 목록"></div>
 </div>
@@ -83,7 +91,7 @@
         <div class="redPanelGrid"></div>
         <div class="redPanelFoot">
             <span>Leo Photos</span>
-            <button type="button" id="feedMore" class="isHidden">더 보기 →</button>
+            <button type="button" id="feedMore">더 보기 →</button>
         </div>
     </div>
 </section>

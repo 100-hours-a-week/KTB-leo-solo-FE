@@ -11,46 +11,71 @@
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Archivo+Black&family=Space+Mono:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
     />
-    <title>사진 올리기 · Leo Photos</title>
     <link rel="stylesheet" href="../css/board-write.css" crossorigin="anonymous" />
+    <title>사진 올리기 · Leo Photos</title>
 </head>
 <body>
-<div class="wrap writePage">
-    <section class="writeIntro">
-        <h2>새 게시물</h2>
-    </section>
+<div class="writePage">
+    <div class="writeInner">
+        <!-- header 는 component/header/header.js 가 이 안 맨 앞에 붙인다 -->
 
-    <section class="writeShell">
-        <section class="uploadPanel">
-            <label class="uploadDrop" for="image">
-                <input class="non-border" type="file" id="image" accept="image/*" />
-                <div class="uploadEmpty" id="uploadEmpty">
-                    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
-                        <circle cx="9" cy="10.5" r="1.6" fill="currentColor"></circle>
-                        <path d="M5 18l4.5-4.5 3 3L16 13l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-                    </svg>
-                    <span>사진 선택</span>
-                    <p>JPG · PNG · WebP</p>
+        <div class="writeHead">
+            <div class="writeKicker">
+                <span>새 글</span>
+                <span>New</span>
+            </div>
+            <h1>사진 올리기</h1>
+        </div>
+
+        <div class="writeBody">
+            <div class="writeForm">
+                <label class="formField">
+                    <span class="formLabel">제목 <span class="req">*</span></span>
+                    <input
+                        type="text"
+                        id="title"
+                        class="formInput writeTitleInput"
+                        maxlength="26"
+                        placeholder="사진을 한 줄로 (최대 26자)"
+                    />
+                </label>
+
+                <label class="formField">
+                    <span class="formLabel">내용 <span class="req">*</span></span>
+                    <textarea
+                        id="content"
+                        class="formTextarea"
+                        maxlength="1500"
+                        placeholder="사진에 담긴 상황이나 생각을 적어주세요."
+                    ></textarea>
+                    <span class="formHelp" name="content"></span>
+                </label>
+
+                <div class="writeActions">
+                    <button type="button" id="submit" class="btnPrimary">게시하기 →</button>
+                    <a class="btnGhost" href="/html/index.html">취소</a>
+                    <span class="note">JPG · PNG · 10MB 이하</span>
                 </div>
-                <img id="imagePreview" class="imagePreview" alt="선택한 사진 미리보기" />
-            </label>
-            <button type="button" id="imagePreviewText" class="removeImageButton">선택한 사진 지우기</button>
-        </section>
 
-        <section class="formPanel">
-            <div class="inputBox">
-                <label for="title">제목</label>
-                <input type="text" id="title" placeholder="사진을 한 줄로 설명해주세요. (최대 26자)" maxlength="26" />
+                <p class="formAlert isHidden"></p>
             </div>
-            <div class="inputBox">
-                <label for="content">내용</label>
-                <textarea id="content" placeholder="사진에 담긴 상황이나 생각을 적어주세요." maxlength="1500"></textarea>
-                <p class="helperText" name="content"></p>
+
+            <div class="writePhoto">
+                <span class="formLabel">사진</span>
+                <label class="dropZone" for="image">
+                    <input type="file" id="image" accept="image/*" />
+                    <span class="dropZonePlus" aria-hidden="true">+</span>
+                    <span class="dropZoneHint">Drag &amp; drop / Click</span>
+                    <span class="dropZoneNote">JPG · PNG · 10MB 이하</span>
+                    <img id="imagePreview" alt="선택한 사진 미리보기" />
+                </label>
+                <div class="fileRow isHidden">
+                    <span class="fileName"></span>
+                    <button type="button" id="imagePreviewText">삭제 ×</button>
+                </div>
             </div>
-            <button id="submit">게시하기</button>
-        </section>
-    </section>
+        </div>
+    </div>
 </div>
 <div class="background"></div>
 </body>

@@ -12,7 +12,7 @@ import { getPosts, searchPosts } from '../api/indexRequest.js';
 
 const DEFAULT_PROFILE_IMAGE = '/public/profile_default.svg';
 const HTTP_NOT_AUTHORIZED = 401;
-const SCROLL_THRESHOLD = 0.88;
+const RED_PANEL_DAYS = 7;
 const ITEMS_PER_LOAD = 12;
 const DEFAULT_SORT = 'recent';
 const COVER_LEAD_LENGTH = 84;
@@ -57,18 +57,29 @@ const toBoardItemInput = post => ({
     likeCount: post.like_count,
 });
 
-const updateSortVisibility = () => {
+const updateSearchStatus = () => {
     const searching = isSearching();
-
-    const sortRow = document.querySelector('#searchSortRow');
-    if (sortRow) {
-        sortRow.classList.toggle('isHidden', !searching);
-        sortRow.setAttribute('aria-hidden', String(!searching));
-    }
 
     // 검색 중에는 표지를 접는다. 검색 결과에는 '오늘의 한 장'이 없다.
     const wrap = document.querySelector('.wrap');
     if (wrap) wrap.classList.toggle('isSearching', searching);
+
+    const status = document.querySelector('.searchStatus');
+    if (!status) return;
+
+    status.classList.toggle('isHidden', !searching);
+    if (searching) {
+        status.querySelector('.keyword').textContent = `“${currentKeyword.trim()}”`;
+        status.querySelector('.resultCount').textContent = `결과 ${loadedPosts.length}`;
+    }
+};
+
+const clearSearch = async () => {
+    const searchInput = document.querySelector('.searchInput');
+    if (searchInput) searchInput.value = '';
+    currentKeyword = '';
+    updateSearchStatus();
+    await loadBoardItems({ reset: true });
 };
 
 /* ---- 표지 ---- */
@@ -125,11 +136,18 @@ const setRedPanel = () => {
         return;
     }
 
-    const top = loadedPosts
-        .filter(post => post.image_url)
-        .slice()
-        .sort((a, b) => (b.like_count ?? 0) - (a.like_count ?? 0))
-        .slice(0, RED_PANEL_SIZE);
+    const byLikes = list =>
+        list.slice().sort((a, b) => (b.like_count ?? 0) - (a.like_count ?? 0));
+
+    const withPhoto = loadedPosts.filter(post => post.image_url);
+    const since = Date.now() - RED_PANEL_DAYS * 24 * 60 * 60 * 1000;
+    const recent = withPhoto.filter(post => new Date(post.created_at).getTime() >= since);
+
+    // 최근 7일 안에서 고르되, 그 안에 좋아요가 없으면 전체 기간으로 물러난다
+    const pool = byLikes(recent).some(post => (post.like_count ?? 0) > 0)
+        ? recent
+        : withPhoto;
+    const top = byLikes(pool).slice(0, RED_PANEL_SIZE);
 
     if (top.length < RED_PANEL_SIZE) {
         panel.classList.add('isHidden');
@@ -175,38 +193,55 @@ const setBoardItem = posts => {
     setRedPanel();
 };
 
-// 빈 화면은 다음 행동으로의 초대. 검색 결과 없음과 아직 아무것도 없음은 다른 상황이다.
-const setEmptyState = () => {
-    const boardList = document.querySelector('.boardList');
-    if (!boardList) return;
-
-    const keyword = currentKeyword.trim();
-
-    boardList.innerHTML = keyword
-        ? `
-        <div class="emptyState">
-            <p>'${escapeHtml(keyword)}'에 해당하는<br />사진이 없습니다</p>
-        </div>
-    `
-        : `
-        <div class="emptyState">
-            <p>아직 올라온<br />사진이 없습니다</p>
-            <a href="/html/board-write.html">첫 사진 올리기 →</a>
-        </div>
-    `;
-};
-
-// 실패는 사과가 아니라 안내. 무엇이 안 됐고 무엇을 하면 되는지 말한다.
-const setErrorState = () => {
+/*
+ * 상태 블록 — 비어 있음은 권유(붉은 표제 + 붉은 버튼),
+ * 오류는 통보(검은 표제 + 테두리 버튼). 톤이 섞이면 안 된다.
+ */
+const renderState = ({ tone, label, headline, note, action }) => {
     const boardList = document.querySelector('.boardList');
     if (!boardList) return;
 
     boardList.innerHTML = `
-        <div class="emptyState">
-            <p>사진을 불러오지<br />못했습니다</p>
-            <button type="button" id="retryLoad">다시 시도 →</button>
+        <div class="stateBlock ${tone}">
+            <span class="label">${escapeHtml(label)}</span>
+            <p class="headline">${escapeHtml(headline)}</p>
+            ${note ? `<p class="stateNote">${escapeHtml(note)}</p>` : ''}
+            ${action ? action : ''}
         </div>
     `;
+};
+
+const setEmptyState = () => {
+    const keyword = currentKeyword.trim();
+
+    if (keyword) {
+        renderState({
+            tone: 'isEmpty',
+            label: 'No result',
+            headline: `“${keyword}”에 맞는 사진이 없어요`,
+            action: '<button type="button" class="btnGhost" id="clearSearch">전체 보기</button>',
+        });
+        const clear = document.querySelector('#clearSearch');
+        if (clear) clear.addEventListener('click', clearSearch);
+        return;
+    }
+
+    renderState({
+        tone: 'isEmpty',
+        label: 'Empty',
+        headline: '아직 올라온 사진이 없어요',
+        action: '<a class="btnPrimary" href="/html/board-write.html">첫 사진 올리기 →</a>',
+    });
+};
+
+const setErrorState = () => {
+    renderState({
+        tone: 'isError',
+        label: 'Error 500',
+        headline: '사진을 불러오지 못했습니다',
+        note: '잠시 후 다시 시도해 주세요.',
+        action: '<button type="button" class="btnGhost" id="retryLoad">다시 시도</button>',
+    });
 
     const retryButton = document.querySelector('#retryLoad');
     if (retryButton) {
@@ -271,13 +306,29 @@ const loadBoardItems = async ({ reset = false } = {}) => {
     } finally {
         isProcessing = false;
         updateMoreVisibility();
+        updateSearchStatus();
     }
 };
 
-// 라벨은 라벨의 일만 한다. 더 불러올 것이 없으면 '더 보기'는 사라진다.
+// 남은 항목이 없으면 링크를 지우고 그 자리에 판의 끝을 적는다.
 const updateMoreVisibility = () => {
-    const moreButton = document.querySelector('#feedMore');
-    if (moreButton) moreButton.classList.toggle('isHidden', isEnd);
+    const foot = document.querySelector('.redPanelFoot');
+    if (!foot) return;
+
+    const moreButton = foot.querySelector('#feedMore');
+    const endMark = foot.querySelector('.volEnd');
+
+    if (isEnd) {
+        if (moreButton) moreButton.remove();
+        if (!endMark) {
+            const mark = document.createElement('span');
+            mark.className = 'volEnd';
+            mark.textContent = 'Vol. 1 · 끝';
+            foot.appendChild(mark);
+        }
+    } else if (endMark) {
+        endMark.remove();
+    }
 };
 
 const addMoreEvent = () => {
@@ -286,28 +337,29 @@ const addMoreEvent = () => {
 };
 
 const addSearchEvent = () => {
-    const searchInput = document.querySelector('#searchInput');
-    const searchButton = document.querySelector('.searchButton');
-    if (!searchInput || !searchButton) return;
+    const searchInput = document.querySelector('.searchInput');
+    const searchSubmit = document.querySelector('.searchSubmit');
+    const searchClear = document.querySelector('.searchClear');
+    if (!searchInput || !searchSubmit) return;
 
     const runSearch = async () => {
         const trimmedKeyword = searchInput.value.trim();
         if (trimmedKeyword.length > 0 && trimmedKeyword.length < 2) {
-            Dialog('검색 실패', '검색어는 2글자 이상 입력해주세요.');
+            Dialog('검색어가 짧습니다', '두 글자 이상 입력해 주세요.');
             return;
         }
         currentKeyword = trimmedKeyword;
-        updateSortVisibility();
         await loadBoardItems({ reset: true });
     };
 
-    searchButton.addEventListener('click', runSearch);
+    searchSubmit.addEventListener('click', runSearch);
     searchInput.addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             event.preventDefault();
             runSearch();
         }
     });
+    if (searchClear) searchClear.addEventListener('click', clearSearch);
 };
 
 const addSortEvent = () => {
@@ -319,17 +371,6 @@ const addSortEvent = () => {
         currentSort = sortSelect.value || DEFAULT_SORT;
         if (!isSearching()) return;
         await loadBoardItems({ reset: true });
-    });
-};
-
-const addInfinityScrollEvent = () => {
-    window.addEventListener('scroll', async () => {
-        const hasScrolledToThreshold =
-            window.scrollY + window.innerHeight >=
-            document.documentElement.scrollHeight * SCROLL_THRESHOLD;
-        if (hasScrolledToThreshold) {
-            loadBoardItems();
-        }
     });
 };
 
@@ -352,13 +393,12 @@ const init = async () => {
             resolveImageUrl(data.data.profile_image_url, DEFAULT_PROFILE_IMAGE),
         );
 
-        updateSortVisibility();
+        updateSearchStatus();
         await loadBoardItems({ reset: true });
 
         addSearchEvent();
         addSortEvent();
         addMoreEvent();
-        addInfinityScrollEvent();
     } catch (error) {
         console.error('Initialization failed:', error);
         // 초기화가 실패해도 빈 화면으로 두지 않는다. 무엇이 잘못됐는지 보여준다.

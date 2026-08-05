@@ -1,287 +1,197 @@
 @import url('./common/layout.css');
-@import url('../component/header/header.css');
+@import url('./common/form.css');
 
 /*
- * 로그인 · 회원가입 · 회원정보 수정 · 비밀번호 변경.
- * 표제는 벽에, 입력은 종이 위에.
+ * 인증 — login.html, signup.html, modifyInfo.html, modifyPassword.html
+ *
+ * 표지의 문법을 그대로 축소한다: 흰 지면 위 테두리 한 겹, 붉은 대형 표제.
+ * signup은 2단 중 오른쪽을 붉은 면으로 채워 단계를 보여준다(.onAccent).
  */
 
-.wrap {
-    width: min(100% - 32px, 392px);
-    min-height: 100vh;
+.authPage {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    padding-top: 24px;
-    padding-bottom: 56px;
+    min-height: 100vh;
+    padding: 60px 20px;
+    background: var(--ground);
+    color: var(--ink);
 }
 
-.background {
-    display: none;
+.authShell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 520px);
 }
 
-/* 핸드오프는 피드·상세만 다뤘지만, 표제 활자는 지면 전체에서 하나여야 한다. */
-.title {
+/* signup / modifyInfo 처럼 붉은 면을 곁들이는 경우 */
+.authShell.isSplit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 34px;
+    width: min(100%, 1000px);
+}
+
+.authCard {
+    padding: 40px 44px 44px;
+    border: 1px solid var(--rule-strong);
+}
+
+.authCard.onAccent {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.authBrand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.onAccent .authBrand { color: rgba(247, 242, 236, 0.8); }
+
+.authCard h1,
+.authCard h2 {
+    margin-top: 14px;
     font-family: var(--font-display);
-    font-size: 26px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
     font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 16px;
+    font-size: clamp(40px, 4.6vw, 60px);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    color: var(--accent);
 }
 
-article {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    row-gap: 15px;
-    padding: 28px 26px 32px;
-    background: var(--panel);
+.onAccent h1, .onAccent h2 { color: var(--on-accent); font-size: clamp(38px, 4.4vw, 56px); }
+
+.authCard .formField:first-of-type { margin-top: 34px; }
+.authCard .formField + .formField { margin-top: 24px; }
+.authCard .btnPrimary { margin-top: 32px; }
+
+/* 프로필 사진 — 이 시스템의 유일한 원형 */
+.authAvatarRow { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
+
+.authAvatar {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
     border: 1px solid var(--rule);
-    color: var(--ink);
+    background: var(--ground-sunk);
 }
 
-.inputBox {
+.onAccent .authAvatar {
+    border-color: rgba(247, 242, 236, 0.55);
+    background: rgba(247, 242, 236, 0.14);
+}
+
+.authLinks {
     display: flex;
-    flex-direction: column;
-    row-gap: 7px;
-    width: 100%;
-    position: relative;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
 }
 
-.inputBox label {
+.authLinks a { color: inherit; transition: color 0.15s ease; }
+.authLinks a:hover { color: var(--accent); }
+
+/* modifyInfo / modifyPassword — 계정 화면은 단일 카드에 위험 구역을 붙인다 */
+.authDanger {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+}
+
+.authDanger .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.authDanger p {
+    margin-top: 8px;
+    font-family: var(--font-sans);
     font-size: 12.5px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    font-weight: 600;
-    color: var(--ink);
+    line-height: 1.7;
+    color: var(--ink-3);
 }
 
-.inputBox .defaultText {
+.authDanger .btnGhost { margin-top: 14px; height: 38px; }
+
+@media (max-width: 860px) {
+    .authShell.isSplit { grid-template-columns: minmax(0, 1fr); row-gap: 26px; width: min(100%, 520px); }
+    .authCard { padding: 30px 26px 34px; }
+}
+
+/* ------------------------------------------------------------------
+ * 시안이 이름 짓지 않은 부속 — 같은 규칙으로 맞춰 채웠다.
+ * ------------------------------------------------------------------ */
+
+/* 바꿀 수 없는 값(이메일)은 입력이 아니라 활자로 보여준다 */
+.formValue {
+    margin-top: 7px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
     font-family: var(--font-mono);
     font-size: 13px;
     color: var(--ink-2);
     word-break: break-all;
 }
 
-.inputBox input {
-    width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid var(--rule-strong);
-    background-color: var(--panel);
-    color: var(--ink);
-    font-size: 13.5px;
-    letter-spacing: -0.01em;
-    outline: none;
-    transition: border-color 0.15s ease;
-}
+.authCard .formField + .authDanger { margin-top: 32px; }
 
-.inputBox input::placeholder {
-    color: var(--ink-3);
-}
+.authAvatarRow .formField { flex: 1; min-width: 0; }
+.authAvatarRow .btnGhost { flex: none; height: 38px; padding: 0 14px; }
 
-.inputBox input:focus {
-    border-color: var(--ink);
-}
-
-.inputBox input[type='file'] {
-    height: auto;
-    border: 1px dashed var(--rule-strong);
-    padding: 13px 12px;
-    background: var(--ground-sunk);
+.authNote {
+    margin-top: 26px;
+    font-family: var(--font-sans);
     font-size: 12.5px;
-    color: var(--ink-2);
-    cursor: pointer;
+    line-height: 1.7;
+    color: rgba(247, 242, 236, 0.8);
 }
 
-.inputBox input[type='file']:hover {
-    border-color: var(--ink-3);
-}
+/* 이메일 형식 확인 애니메이션 자리 */
+.authCard .formField { position: relative; }
 
-.inputBox .lottie {
+.lottie {
     position: absolute;
-    right: 11px;
-    top: 32px;
+    right: 0;
+    bottom: 8px;
     width: 20px;
     height: 20px;
 }
 
-/* 문제 표시 — 좋아요 표시와 같은 연필. 시스템에서 유일한 유채색. */
-.inputBox > .helperText {
-    min-height: 15px;
-    color: var(--accent);
-    font-size: 11.5px;
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-}
-
-.buttons {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 9px;
-    margin-top: 5px;
-}
-
-.buttons p {
-    color: var(--accent);
-    font-size: 11.5px;
-}
-
-.buttons button,
-.buttons a,
-article > button,
-#signupBtn,
-#login {
-    width: 100%;
-    height: 44px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 13.5px;
-    cursor: pointer;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.buttons button,
-#signupBtn,
-#login {
-    background-color: var(--ink);
-    border: none;
-    color: var(--panel);
-}
-
-.buttons button:hover:not(:disabled),
-#signupBtn:hover:not(:disabled),
-#login:hover:not(:disabled) {
-    background-color: #000;
-}
-
-.buttons button:disabled,
-#signupBtn:disabled,
-#login:disabled {
-    background-color: var(--rule-strong);
-    color: var(--panel);
-    cursor: not-allowed;
-}
-
-.buttons a {
-    color: var(--ink-3);
-    border: 0;
-    background: transparent;
-    height: auto;
-    padding: 7px 0;
-    font-weight: 500;
-    font-size: 12.5px;
-}
-
-.buttons a:hover {
-    background: transparent;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.deleteFile {
-    cursor: pointer;
-    padding-left: 10px;
-    color: var(--accent);
-}
-
+/* 저장 결과 알림 */
 #toastContainer {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 10px;
-    padding: 4px 0 0;
-    z-index: 100;
+    gap: 8px;
+    margin-top: 14px;
 }
 
 .toastMessage {
-    background-color: var(--ink);
-    color: var(--panel);
-    padding: 10px 16px;
-    display: inline-block;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: var(--ground);
     opacity: 0;
     transition: opacity 0.5s;
-    font-size: 12.5px;
-    letter-spacing: -0.01em;
-}
-
-.profileUploadContainer {
-    position: relative;
-    display: inline-block;
-    width: 104px;
-    height: 104px;
-    margin: 0 auto 6px;
-    overflow: visible;
-    border-radius: 50%;
-}
-
-.profileRemoveButton {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid var(--panel);
-    background-color: var(--ink);
-    color: var(--panel);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1;
-    text-align: center;
-    cursor: pointer;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-}
-
-.profileUploadButton {
-    display: block;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(23, 24, 26, 0.62);
-    color: var(--panel);
-    padding: 6px 13px;
-    border: 0;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: 600;
-    z-index: 2;
-}
-
-.profileUploadButton:hover {
-    background-color: rgba(23, 24, 26, 0.82);
-}
-
-#profilePreview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-    background: var(--ground-sunk);
-    border: 1px solid var(--rule-strong);
-}
-
-@media (max-width: 820px) {
-    .wrap {
-        padding-top: 16px;
-        padding-bottom: 36px;
-    }
-
-    article {
-        padding: 22px 18px 26px;
-    }
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
