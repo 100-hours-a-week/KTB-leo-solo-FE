@@ -1,0 +1,158 @@
+/*
+ * 폼 공통 — 「그래픽 매거진」
+ * board-write.css / login.css 가 함께 쓰는 규칙.
+ *
+ * 규칙 하나만 기억하면 된다: 입력은 상자가 아니라 밑줄이다.
+ * 카드 테두리도, 채운 배경도 없다. 라벨은 모노 10px 대문자, 값은 크게 쓴다.
+ * 붉은색은 (1) 필수 표시 * (2) 오류 (3) 주 버튼 — 이 셋에만.
+ */
+
+.formField { display: block; }
+
+.formLabel {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.formLabel .req { color: var(--accent); }
+
+/* 밑줄 입력 — 값의 크기가 그 필드의 무게를 말한다 */
+.formInput,
+.formTextarea,
+.formSelect {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+    padding: 0 0 9px;
+    border: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    transition: border-color 0.15s ease;
+}
+
+.formInput:focus,
+.formTextarea:focus,
+.formSelect:focus { border-color: var(--accent); }
+
+.formInput::placeholder,
+.formTextarea::placeholder { color: var(--ink-3); }
+
+.formTextarea {
+    min-height: 150px;
+    padding-bottom: 12px;
+    resize: vertical;
+    font-size: 15px;
+    line-height: 1.95;
+    letter-spacing: -0.01em;
+}
+
+.formSelect {
+    width: auto;
+    padding-right: 22px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* 잘못된 값 — 밑줄이 붉어지고 아래에 한 줄 */
+.formField.isInvalid .formInput,
+.formField.isInvalid .formTextarea { border-color: var(--accent); }
+
+.formHelp {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--ink-3);
+}
+
+.formHelp.isError { color: var(--accent); }
+
+.formCount {
+    display: block;
+    margin-top: 7px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+}
+
+/* ---- 버튼 ---- */
+
+/* 주 동작 — 이 시스템에서 색으로 채우는 유일한 버튼 */
+.btnPrimary {
+    height: 44px;
+    padding: 0 26px;
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: opacity 0.15s ease;
+}
+
+.btnPrimary:hover { opacity: 0.86; }
+.btnPrimary:disabled { background: var(--rule); color: var(--ground); cursor: not-allowed; opacity: 1; }
+.btnPrimary.isBlock { display: block; width: 100%; height: 48px; }
+
+/* 보조 동작 — 테두리만 */
+.btnGhost {
+    height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btnGhost:hover { border-color: var(--rule-strong); color: var(--ink); }
+.btnGhost.isDanger { color: var(--accent); }
+.btnGhost.isDanger:hover { border-color: var(--accent); }
+
+/* 붉은 면 위에서 쓰는 반전 짝 */
+.onAccent .formLabel,
+.onAccent .formCount { color: rgba(247, 242, 236, 0.8); }
+
+.onAccent .formInput,
+.onAccent .formTextarea {
+    border-bottom-color: rgba(247, 242, 236, 0.55);
+    color: var(--on-accent);
+}
+
+.onAccent .formInput:focus,
+.onAccent .formTextarea:focus { border-bottom-color: var(--on-accent); }
+.onAccent .formInput::placeholder { color: rgba(247, 242, 236, 0.6); }
+
+.onAccent .btnPrimary { background: var(--ground); color: var(--accent); }
+
+.onAccent .btnGhost {
+    border-color: rgba(247, 242, 236, 0.55);
+    color: var(--on-accent);
+}
+
+/* 링크로 쓰는 버튼 — height 만으로는 글자가 가운데 오지 않는다 */
+a.btnPrimary,
+a.btnGhost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}

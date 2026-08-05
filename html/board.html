@@ -3,74 +3,79 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f5f4" />
+    <meta name="theme-color" content="#ffffff" />
     <script src="/config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Archivo+Black&family=Space+Mono:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="../css/board.css" crossorigin="anonymous" />
     <title>사진 · Leo Photos</title>
 </head>
 <body>
-<section class="wrap detailPage">
-    <section class="photoDetailShell">
-        <section class="photoStage">
-            <div class="contentImg"></div>
-        </section>
+<div class="detailPage">
+    <div class="detailInner">
+        <!-- header 는 component/header/header.js 가 이 안 맨 앞에 붙인다 -->
+
+        <div class="detailHead">
+            <div class="detailKicker">
+                <span class="detailNo"></span>
+                <span>사진 한 장</span>
+            </div>
+            <h1 class="title"></h1>
+        </div>
 
         <div class="detailPanel">
-            <section class="head">
-                <div class="writerWrap">
-                    <picture class="profileImg">
-                        <img class="img" src="/public/profile_default.svg" alt="작성자 프로필" />
-                    </picture>
-                    <div class="writerText">
-                        <h2 class="nickname"></h2>
-                        <h3 class="createdAt"></h3>
-                    </div>
-                    <div class="mod hidden">
-                        <button id="modifyBtn">수정</button>
-                        <button id="deleteBtn">삭제</button>
-                    </div>
-                </div>
-                <h1 class="title"></h1>
-            </section>
+            <div class="detailMain">
+                <div class="contentImg"></div>
 
-            <section class="body">
-                <article class="content"></article>
-                <article class="bodyWrap">
-                    <div class="commentWrap">
-                        <button class="countItem likeButton" type="button" aria-pressed="false">
-                            <h3></h3>
-                            <p>좋아요</p>
-                        </button>
-                        <div class="countItem viewCount">
-                            <h3></h3>
-                            <p>조회</p>
-                        </div>
-                        <div class="countItem commentCount">
-                            <h3></h3>
-                            <p>댓글</p>
-                        </div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="comment">
-                <div class="commentInputWrap">
-                    <textarea placeholder="이 사진에 대한 생각을 남겨보세요." maxlength="1000"></textarea>
-                    <div>
-                        <button class="commentInputBtn">댓글 남기기</button>
-                    </div>
+                <div class="creditBar">
+                    <span class="nickname"></span>
+                    <span class="createdAt"></span>
+                    <span class="viewCount"></span>
+                    <span class="likeCount"></span>
                 </div>
-                <div class="commentList"></div>
-            </section>
+
+                <p class="content"></p>
+
+                <div class="commentWrap">
+                    <button class="likeButton" type="button" aria-pressed="false">
+                        <span aria-hidden="true">♡</span>
+                        <h3></h3>
+                        <p>좋아요</p>
+                    </button>
+                    <button class="shareButton" type="button">공유</button>
+                    <span class="ownerActions hidden">
+                        <button class="btnGhost" id="modifyBtn" type="button">수정</button>
+                        <button class="btnGhost isDanger" id="deleteBtn" type="button">삭제</button>
+                    </span>
+                </div>
+
+                <section class="comment">
+                    <div class="commentHead">
+                        <span class="commentCount"></span>
+                        <span class="isAccent">Comments</span>
+                    </div>
+                    <div class="commentList"></div>
+                    <div class="commentInputWrap">
+                        <textarea placeholder="이 사진에 대한 생각을 남겨보세요." maxlength="1000"></textarea>
+                        <div>
+                            <button class="commentInputBtn" type="button">댓글 남기기</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="detailAside isHidden">
+                <div class="asideTitle"></div>
+                <div class="authorMore"></div>
+                <div class="adjacent"></div>
+            </aside>
         </div>
-    </section>
-</section>
+    </div>
+</div>
 <div class="background"></div>
 </body>
 <script src="../js/board.js" type="module"></script>

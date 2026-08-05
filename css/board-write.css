@@ -1,53 +1,178 @@
 @import url('./common/layout.css');
+@import url('./common/form.css');
 @import url('../component/header/header.css');
 
-/* 올리기 — 아직 비어 있는 매트에 프린트를 끼우는 자리 */
+/*
+ * 사진 올리기 / 사진 수정 — board-write.html, board-modify.html
+ *
+ * 상세 화면과 같은 골격을 쓴다: 붉은 대형 표제 → 좌측 글, 우측 사진.
+ * 올리는 화면과 보는 화면이 같은 판형이어야 "이렇게 실릴 것"이 보인다.
+ */
 
 .writePage {
-    width: min(100% - 40px, 1080px);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.writeIntro {
-    padding-bottom: 13px;
-    border-bottom: 1px solid var(--rule-strong);
-}
-
-.writeIntro h2 {
-    font-family: var(--font-serif);
-    font-size: 22px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    font-weight: 400;
+    min-height: 100vh;
+    padding-bottom: 90px;
+    background: var(--ground);
     color: var(--ink);
 }
 
-.writeShell {
-    display: grid;
-    grid-template-columns: minmax(320px, 1.25fr) minmax(300px, 0.75fr);
-    gap: 18px;
-    align-items: start;
+.writeInner {
+    width: min(100% - 40px, var(--content-width));
+    margin: 0 auto;
+    padding: 0 var(--edge);
 }
 
-/* ---- 빈 매트 ---- */
+.writeHead { margin-top: 46px; padding-top: 14px; border-top: 1px solid var(--rule-strong); }
 
-.uploadPanel {
+.writeKicker {
+    display: flex;
+    gap: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.writeHead h1 {
+    margin-top: 16px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(44px, 5.6vw, 80px);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    color: var(--accent);
+}
+
+/* 상세와 같은 2단 — 우측 300px에 사진 */
+.writeBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 34px;
+    align-items: start;
+    margin-top: 30px;
+}
+
+/* 제목만 디스플레이 활자로 입력받는다. 실릴 모습 그대로 */
+.writeTitleInput {
+    padding-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 27px;
+    letter-spacing: -0.025em;
+}
+
+.writeBody .formField + .formField { margin-top: 30px; }
+
+/* ---- 사진 드롭존 ---- */
+
+.dropZone {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    aspect-ratio: 4 / 3;
+    margin-top: 8px;
+    border: 1px solid var(--rule-strong);
+    background: var(--ground-sunk);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease;
 }
 
-.uploadDrop {
-    position: relative;
-    display: flex;
+.dropZone:hover,
+.dropZone.isDragging { border-color: var(--accent); }
+
+.dropZonePlus {
+    font-family: var(--font-mono);
+    font-size: 34px;
+    line-height: 1;
+    color: var(--accent);
+}
+
+.dropZoneHint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.dropZoneNote {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--ink-3);
+}
+
+/* 올린 뒤에는 드롭존 자리에 사진이 그대로 들어간다 */
+.dropZone.hasFile { display: block; padding: 0; border-color: var(--rule-strong); }
+
+.dropZone.hasFile img {
     width: 100%;
-    min-height: 470px;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(0.92);
+}
+
+.fileRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.fileRow button {
     background: transparent;
     cursor: pointer;
+    font: inherit;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
 }
 
-.uploadDrop input {
+/* ---- 액션 줄 ---- */
+
+.writeActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.writeActions .note {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+/* 폼 전체 오류 — 붉은 세로선 하나. 상자를 만들지 않는다 */
+.formAlert {
+    margin-top: 16px;
+    padding: 11px 14px;
+    border-left: 2px solid var(--accent);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--accent);
+}
+
+@media (max-width: 1080px) {
+    .writeBody { grid-template-columns: minmax(0, 1fr); row-gap: 30px; }
+}
+
+/* 드롭존 내부 — 파일 입력은 감추고, 사진이 들어오면 안내를 사진으로 갈아 끼운다 */
+.dropZone input[type='file'] {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -55,190 +180,10 @@
     pointer-events: none;
 }
 
-.uploadEmpty {
-    width: 100%;
-    min-height: 444px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 32px;
-    background: var(--ground-sunk);
-    border: 1px dashed var(--rule-strong);
-    color: var(--ink-3);
-    text-align: center;
-    transition: border-color 0.15s ease;
-}
+.dropZone > img { display: none; }
+.dropZone.hasFile > span { display: none; }
+.dropZone.hasFile > img { display: block; }
 
-.uploadDrop:hover .uploadEmpty {
-    border-color: var(--ink-3);
-}
-
-.uploadEmpty svg {
-    width: 26px;
-    height: 26px;
-    margin-bottom: 10px;
-    color: var(--ink-3);
-}
-
-.uploadEmpty span {
-    color: var(--ink);
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-}
-
-.uploadEmpty p {
-    max-width: 260px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    line-height: 1.7;
-    color: var(--ink-3);
-}
-
-.imagePreview {
-    display: none;
-    width: 100%;
-    height: 520px;
-    object-fit: contain;
-    background: var(--ground-sunk);
-}
-
-.uploadDrop.hasImage .uploadEmpty {
-    display: none;
-}
-
-.uploadDrop.hasImage .imagePreview {
-    display: block;
-}
-
-.removeImageButton {
-    display: none;
-    align-self: flex-start;
-    margin: 10px 0 0;
-    height: 32px;
-    padding: 0 13px;
-    border: 1px solid var(--rule-strong);
-    background: transparent;
-    color: var(--ink-2);
-    cursor: pointer;
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    transition: background 0.14s ease, color 0.14s ease;
-}
-
-.removeImageButton:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--panel);
-}
-
-/* ---- 라벨에 적을 내용 ---- */
-
-.formPanel {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px 22px 28px;
-    background: var(--panel);
-    border: 1px solid var(--rule);
-}
-
-.inputBox {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.inputBox label {
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-}
-
-.inputBox input,
-.inputBox textarea {
-    width: 100%;
-    border: 1px solid var(--rule-strong);
-    background: var(--panel);
-    color: var(--ink);
-    outline: none;
-    font-size: 13.5px;
-    line-height: 1.7;
-    letter-spacing: -0.01em;
-    transition: border-color 0.15s ease;
-}
-
-.inputBox input::placeholder,
-.inputBox textarea::placeholder {
-    color: var(--ink-3);
-}
-
-.inputBox input:focus,
-.inputBox textarea:focus {
-    border-color: var(--ink);
-}
-
-.inputBox input {
-    height: 42px;
-    padding: 0 12px;
-}
-
-.inputBox textarea {
-    min-height: 216px;
-    padding: 11px 12px;
-    resize: vertical;
-}
-
-.helperText {
-    min-height: 15px;
-    color: var(--mark);
-    font-size: 11.5px;
-    line-height: 1.45;
-}
-
-#submit {
-    align-self: stretch;
-    width: 100%;
-    height: 44px;
-    padding: 0 24px;
-    background: var(--ink);
-    color: var(--panel);
-    cursor: pointer;
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    transition: background 0.15s ease;
-}
-
-#submit:hover:not(:disabled) {
-    background: #000;
-}
-
-#submit:disabled {
-    background: var(--rule-strong);
-    color: var(--panel);
-    cursor: not-allowed;
-}
-
-@media (max-width: 960px) {
-    .writeShell {
-        grid-template-columns: 1fr;
-    }
-
-    .uploadDrop {
-        min-height: 340px;
-    }
-
-    .uploadEmpty {
-        min-height: 316px;
-    }
-
-    .imagePreview {
-        height: 360px;
-    }
-}
+.writeForm { min-width: 0; }
+.writePhoto { min-width: 0; }
+.writePhoto .formLabel { margin-bottom: 0; }

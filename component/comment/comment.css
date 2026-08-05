@@ -1,65 +1,51 @@
 /*
- * 대화 — 매거진 판본.
- * 이름은 명조, 본문은 산세리프. 작가의 답글은 좌측으로 들여 괘선을 세운다.
+ * 댓글 — 아바타를 쓰지 않는다. 모노 라벨 한 줄 + 본문.
+ * 작가의 답글에만 왼쪽에 붉은 굵은 괘선을 세운다.
  */
 
 .commentItem { display: flex; flex-direction: column; }
 
 .commentItem.isAuthor {
-    padding-left: 34px;
-    border-left: 1px solid var(--rule);
+    padding-left: 14px;
+    border-left: 2px solid var(--accent);
 }
 
-.commentItem .commentImg {
-    width: 26px;
-    height: 26px;
-    flex: none;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--ground-sunk);
-}
+.commentItem .commentImg { display: none; }
 
 .commentInfoWrap { display: flex; flex-direction: column; min-width: 0; }
 
 .commentInfoHeader {
     display: flex;
-    align-items: center;
-    gap: 9px;
-    width: 100%;
-}
-
-.commentInfoHeader h3 {
-    font-family: var(--font-serif);
-    font-size: 13.5px;
-    font-weight: 400;
-    color: var(--ink);
-}
-
-.commentInfoHeader h4 {
+    align-items: baseline;
+    gap: 10px;
     font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--ink-3);
 }
 
-.commentInfoHeader span { margin-left: auto; display: flex; gap: 10px; }
+.commentInfoHeader h3 { font-size: 10px; font-weight: 400; color: var(--ink); }
+.commentInfoHeader h4 { font-size: 10px; font-weight: 400; }
+.commentInfoHeader .authorTag { color: var(--accent); }
 
-.commentInfoHeader span button {
+.commentInfoHeader span.actions { margin-left: auto; display: flex; gap: 10px; }
+
+.commentInfoHeader span.actions button {
     background: transparent;
-    color: var(--ink-3);
-    font-size: 12px;
     cursor: pointer;
+    font: inherit;
+    color: var(--ink-3);
     transition: color 0.15s ease;
 }
 
-.commentInfoHeader span button:hover { color: var(--ink); }
+.commentInfoHeader span.actions button:hover { color: var(--accent); }
 
 .commentInfoWrap p {
-    margin-top: 9px;
-    font-size: 14.5px;
-    line-height: 1.9;
-    letter-spacing: -0.01em;
+    margin-top: 8px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.85;
     color: var(--ink-2);
     white-space: pre-wrap;
     word-break: break-word;
@@ -69,41 +55,44 @@
 .commentEditWrap {
     display: flex;
     flex-direction: column;
-    margin-top: 9px;
-    border: 0;
-    border-top: 1px solid var(--rule);
-    padding-top: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--rule-strong);
     background: transparent;
 }
 
 .commentEditTextarea {
     width: 100%;
     min-height: 64px;
-    padding: 0;
+    padding: 12px 14px;
     background: transparent;
     border: none;
-    resize: none;
+    resize: vertical;
     outline: none;
-    font-size: 14.5px;
-    line-height: 1.9;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.8;
     color: var(--ink);
 }
 
 .commentEditActions {
     display: flex;
     justify-content: flex-end;
-    gap: 16px;
-    margin-top: 10px;
-    padding: 0;
-    border: 0;
+    gap: 8px;
+    padding: 8px;
+    border-top: 1px solid var(--rule);
 }
 
 .commentEditActions button {
-    background: transparent;
-    font-size: 12.5px;
+    height: 30px;
+    padding: 0 14px;
     cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
 
-.commentEditSave { color: var(--ink); }
-.commentEditCancel { color: var(--ink-3); }
+.commentEditSave { background: var(--accent); color: var(--on-accent); }
+.commentEditCancel { background: transparent; color: var(--ink-3); border: 1px solid var(--rule); }
 .commentEditCancel:hover { color: var(--ink); }
