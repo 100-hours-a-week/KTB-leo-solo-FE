@@ -1,7 +1,5 @@
-import Header from '../component/header/header.js';
 import {
     authCheckReverse,
-    prependChild,
     validEmail,
 } from '../utils/function.js';
 import { userLogin } from '../api/loginRequest.js';
@@ -20,7 +18,7 @@ const updateHelperText = (helperTextElement, message = '') => {
 
 const loginClick = async () => {
     const { id: email, password } = loginData;
-    const helperTextElement = document.querySelector('.helperText');
+    const helperTextElement = document.querySelector('.formHelp');
 
     const { ok, status, code } = await userLogin(email, password);
     if (!ok) {
@@ -48,7 +46,7 @@ const loginClick = async () => {
 const observeSignupData = () => {
     const { id: email, password } = loginData;
     const button = document.querySelector('#login');
-    const helperTextElement = document.querySelector('.helperText');
+    const helperTextElement = document.querySelector('.formHelp');
 
     const isValidEmail = validEmail(email);
     updateHelperText(
@@ -122,11 +120,13 @@ const lottieAnimation = type => {
 };
 
 const init = async () => {
-    await authCheckReverse();
-    observeSignupData();
-    prependChild(document.body, Header());
-    eventSet();
-    localStorage.clear();
+    try {
+        await authCheckReverse();
+        observeSignupData();
+        eventSet();
+        localStorage.clear();
+    } catch (error) {
+        console.error('Initialization failed:', error);
+    }
 };
-
 init();

@@ -1,115 +1,79 @@
 /*
- * 프린트 — 지면에 직접 놓인 사진 한 장.
- * 카드도 테두리도 그림자도 없다. 표제는 명조, 캡션은 산세리프, 수치는 모노.
+ * 그리드 한 칸 — 사진 · 라벨 줄 · 큰 제목 · 크레딧.
+ * 카드가 아니다. 테두리도 배경도 없다.
  */
 
 .printLink { display: block; color: inherit; }
 .print { display: block; }
 
-.printWindow {
-    overflow: hidden;
+.printWindow { line-height: 0; }
+
+.printImage {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
     background: var(--ground-sunk);
-    line-height: 0;
+    filter: contrast(1.05) saturate(0.92);
 }
 
-.printImage { width: 100%; height: auto; }
-
-/* ---- 표제 단 ---- */
-
-.printLabel { min-width: 0; }
-
-.printIndex {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-}
-
-.printTitle {
-    margin-top: 13px;
-    font-family: var(--font-serif);
-    font-size: 28px;
-    font-weight: 400;
-    line-height: 1.35;
-    letter-spacing: 0;
-    color: var(--ink);
-    word-break: keep-all;
-    text-wrap: pretty;
-}
-
-.printLink:hover .printTitle,
-.printLink:focus-visible .printTitle {
-    text-decoration: underline;
-    text-underline-offset: 6px;
-    text-decoration-thickness: 1px;
-}
-
-.printExcerpt {
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-top: 14px;
-    font-size: 13px;
-    line-height: 1.9;
-    letter-spacing: -0.01em;
-    color: var(--ink-2);
-    text-wrap: pretty;
-}
-
-/* 크레딧 한 줄 — 작성자 · 날짜 · 좋아요. 아바타는 쓰지 않는다. */
-.printMeta {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-top: 18px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-}
-
-.printAvatar { display: none; }
-
-.printWriter {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.printDate::before,
-.printCount::before {
-    content: '·';
-    margin-right: 8px;
-}
-
-.printCounts { display: inline-flex; gap: 8px; }
-.printCount { display: inline-flex; align-items: baseline; gap: 4px; }
-.printCount svg { display: none; }
-.printCount::after { content: attr(data-label); }
-
-/* ---- 사진 없는 글 ---- */
-
+/* 사진 없는 글 — 붉은 면이 사진을 대신한다 */
 .noteWindow {
     display: flex;
     align-items: center;
-    min-height: 260px;
-    padding: 40px 36px;
-    background: var(--ground-sunk);
+    aspect-ratio: 4 / 3;
+    padding: 24px;
+    background: var(--accent);
     line-height: normal;
 }
 
 .noteExcerpt {
     display: -webkit-box;
-    -webkit-line-clamp: 8;
+    -webkit-line-clamp: 6;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-family: var(--font-serif);
-    font-size: 15px;
-    line-height: 2;
-    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ground);
+}
+
+/* 사진 바로 아래 — 일련번호(붉은 볼드)와 날짜 */
+.printIndexRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.printIndex { color: var(--accent); }
+.printDate { font-weight: 400; color: var(--ink-3); }
+
+.printTitle {
+    margin-top: 9px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 27px;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: var(--ink);
     word-break: keep-all;
 }
+
+.printLink:hover .printTitle,
+.printLink:focus-visible .printTitle { color: var(--accent); }
+
+.printMeta {
+    margin-top: 9px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.printAvatar { display: none; }
+.printExcerpt { display: none; }
