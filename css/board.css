@@ -361,12 +361,3 @@
 }
 
 .mod button:hover { color: var(--accent); }
-
-/* 헤더 우측의 '사진 올리기' */
-header .profile > a {
-    color: inherit;
-    cursor: pointer;
-    transition: color 0.15s ease;
-}
-
-header .profile > a:hover { color: var(--accent); }

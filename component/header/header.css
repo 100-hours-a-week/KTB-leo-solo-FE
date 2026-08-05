@@ -87,3 +87,12 @@ header .drop a {
 }
 
 header .drop a:hover { background: var(--accent); color: var(--on-accent); }
+
+/* 우측의 '사진 올리기' — 시안은 span 이지만 실제 이동이라 a 로 둔다 */
+header .profile > a {
+    color: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+header .profile > a:hover { color: var(--accent); }

@@ -329,14 +329,6 @@
 
 .redPanelFoot button:hover { opacity: 0.7; }
 
-/* 헤더 우측의 '사진 올리기' — 시안은 span 이지만 실제 이동이라 a 로 둔다 */
-header .profile > a {
-    color: inherit;
-    cursor: pointer;
-    transition: color 0.15s ease;
-}
-
-header .profile > a:hover { color: var(--accent); }
 
 @media (max-width: 1080px) {
     .feedTools { flex-wrap: wrap; gap: 14px; }
