@@ -14,7 +14,9 @@
 
 .cover {
     position: relative;
-    min-height: 660px;
+    /* 아래 .coverPhoto가 absolute라 표지 높이에 기여하지 않는다.
+     * 사진 아래끝(126 + 420*4/3 = 686)보다 커야 붉은 패널을 침범하지 않는다. */
+    min-height: 720px;
     padding: 58px var(--edge) 0;
 }
 
@@ -69,11 +71,16 @@
 .coverKicker .isMuted { font-weight: 400; color: var(--ink-3); }
 
 /* 사진이 먼저, 제목이 그 위 */
+/*
+ * 폭에 반드시 상한을 건다. 퍼센트만 주면 넓은 화면에서 3:4 높이가 무한정 자라
+ * absolute라 표지 높이에 잡히지 않은 채 아래 붉은 패널을 덮는다.
+ * 420px = 표지 높이 720px 안에 담기는 최대치.
+ */
 .coverPhoto {
     position: absolute;
     right: var(--edge);
     top: 126px;
-    width: 36%;
+    width: min(36%, 420px);
     z-index: 0;
 }
 
