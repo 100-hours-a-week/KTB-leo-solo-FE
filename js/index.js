@@ -4,6 +4,7 @@ import Header from '../component/header/header.js';
 import {
     authCheck,
     escapeHtml,
+    padTo2Digits,
     prependChild,
     resolveImageUrl,
 } from '../utils/function.js';
@@ -14,71 +15,164 @@ const HTTP_NOT_AUTHORIZED = 401;
 const SCROLL_THRESHOLD = 0.88;
 const ITEMS_PER_LOAD = 12;
 const DEFAULT_SORT = 'recent';
+const COVER_LEAD_LENGTH = 84;
+const RED_PANEL_SIZE = 3;
+
 let currentKeyword = '';
 let currentSort = DEFAULT_SORT;
 let cursor = 0;
 let isEnd = false;
 let isProcessing = false;
 
+// 표지가 목록의 첫 글을 가져가므로, 일련번호를 위해 전체 순서를 들고 있어야 한다.
+let loadedPosts = [];
+let isCoverTaken = false;
+
+const isSearching = () => currentKeyword.trim().length > 0;
+
+const frameNo = index => `No.${String(index + 1).padStart(3, '0')}`;
+
+const shortDate = value => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return `${padTo2Digits(date.getMonth() + 1)}.${padTo2Digits(date.getDate())}`;
+};
+
+const lead = (value, maxLength = COVER_LEAD_LENGTH) => {
+    const text = String(value ?? '')
+        .replace(/\s*\n+\s*/g, ' ')
+        .trim();
+    if (text.length <= maxLength) return text;
+    return `${text.slice(0, maxLength).trim()}…`;
+};
+
+const toBoardItemInput = post => ({
+    postId: post.post_id,
+    date: post.created_at,
+    title: post.title,
+    content: post.content,
+    imageUrl: post.image_url,
+    writer: post.author ? post.author.nickname : null,
+    commentCount: post.comment_count,
+    likeCount: post.like_count,
+});
+
 const updateSortVisibility = () => {
-    const isSearching = currentKeyword.trim().length > 0;
+    const searching = isSearching();
 
     const sortRow = document.querySelector('#searchSortRow');
     if (sortRow) {
-        sortRow.classList.toggle('isHidden', !isSearching);
-        sortRow.setAttribute('aria-hidden', String(!isSearching));
+        sortRow.classList.toggle('isHidden', !searching);
+        sortRow.setAttribute('aria-hidden', String(!searching));
     }
 
-    // 검색 결과의 첫 항목은 대표작이 아니라 그냥 첫 번째 결과다.
-    // 전폭 리드 편집은 피드에서만 적용한다.
-    const boardList = document.querySelector('.boardList');
-    if (boardList) boardList.classList.toggle('isSearching', isSearching);
+    // 검색 중에는 표지를 접는다. 검색 결과에는 '오늘의 한 장'이 없다.
+    const wrap = document.querySelector('.wrap');
+    if (wrap) wrap.classList.toggle('isSearching', searching);
 };
 
-const getBoardItem = async (cursorValue = 0, sizeValue = ITEMS_PER_LOAD) => {
-    const result =
-        currentKeyword.trim() === ''
-            ? await getPosts(cursorValue, sizeValue)
-            : await searchPosts(
-                  currentKeyword,
-                  cursorValue,
-                  sizeValue,
-                  currentSort,
-              );
-    if (!result.ok) {
-        throw new Error('Failed to load post list.');
+/* ---- 표지 ---- */
+
+const setCover = (post, index) => {
+    const cover = document.querySelector('.cover');
+    if (!cover || !post) return;
+
+    const href = `/html/board.html?id=${post.post_id}`;
+    const writer = post.author ? post.author.nickname : '';
+    const photoUrl = resolveImageUrl(post.image_url, null);
+
+    cover.querySelector('.coverRail.isLeft').textContent = writer
+        ? `Photography by ${writer}`
+        : 'Leo Photos';
+    cover.querySelector('.coverRail.isRight').textContent =
+        `${frameNo(index)} — 오늘의 한 장`;
+    cover.querySelector('.coverKicker .isMuted').textContent = shortDate(post.created_at);
+
+    const photoLink = cover.querySelector('.coverPhoto');
+    if (photoUrl) {
+        photoLink.href = href;
+        photoLink.querySelector('.photo').src = photoUrl;
+        photoLink.querySelector('.photo').alt = post.title || '';
+        photoLink.querySelector('.coverPhotoInset').src = photoUrl;
+        photoLink.classList.remove('isHidden');
+    } else {
+        // 사진이 없으면 빈 액자를 걸지 않는다
+        photoLink.classList.add('isHidden');
     }
-    return result.data;
+
+    const title = cover.querySelector('.coverTitle');
+    title.textContent = post.title || '';
+    title.href = href;
+
+    cover.querySelector('.coverLead p').textContent = lead(post.content);
+    cover.querySelector('.coverMeta .isName').textContent = writer;
+    cover.querySelector('.coverLikes').textContent = `♡ ${post.like_count ?? 0}`;
+    cover.querySelector('.coverComments').textContent = `댓글 ${post.comment_count ?? 0}`;
+
+    cover.classList.remove('isHidden');
 };
+
+/* ---- 붉은 패널: 좋아요 상위 ---- */
+
+const setRedPanel = () => {
+    const panel = document.querySelector('.redPanel');
+    if (!panel) return;
+
+    const grid = panel.querySelector('.redPanelGrid');
+
+    if (isSearching()) {
+        panel.classList.add('isHidden');
+        return;
+    }
+
+    const top = loadedPosts
+        .filter(post => post.image_url)
+        .slice()
+        .sort((a, b) => (b.like_count ?? 0) - (a.like_count ?? 0))
+        .slice(0, RED_PANEL_SIZE);
+
+    if (top.length < RED_PANEL_SIZE) {
+        panel.classList.add('isHidden');
+        return;
+    }
+
+    panel.querySelector('.redPanelCount').textContent = `${loadedPosts.length} frames`;
+    grid.innerHTML = top
+        .map(
+            post => `
+        <a href="/html/board.html?id=${post.post_id}">
+            <img class="photo" src="${resolveImageUrl(post.image_url)}" alt="${escapeHtml(post.title)}" loading="lazy" />
+            <h3>${escapeHtml(post.title)}</h3>
+            <div class="meta">${escapeHtml(post.author ? post.author.nickname : '')} · ♡ ${post.like_count ?? 0}</div>
+        </a>`,
+        )
+        .join('');
+
+    panel.classList.remove('isHidden');
+};
+
+/* ---- 그리드 ---- */
 
 const setBoardItem = posts => {
     const boardList = document.querySelector('.boardList');
     if (!boardList || !posts) return;
 
-    // 일련번호는 목록 전체 기준이므로 이미 그려진 개수에서 이어 붙인다.
-    const startIndex = boardList.querySelectorAll('a.printLink').length;
+    const startIndex = loadedPosts.length;
+    loadedPosts = loadedPosts.concat(posts);
 
-    const itemsHtml = posts
-        .map((post, offset) =>
-            BoardItem(
-                {
-                    postId: post.post_id,
-                    date: post.created_at,
-                    title: post.title,
-                    content: post.content,
-                    imageUrl: post.image_url,
-                    viewCount: post.view_count,
-                    profileImageUrl: post.author ? post.author.profile_image_url : null,
-                    writer: post.author ? post.author.nickname : null,
-                    commentCount: post.comment_count,
-                    likeCount: post.like_count,
-                },
-                startIndex + offset,
-            ),
-        )
+    let entries = posts.map((post, offset) => ({ post, index: startIndex + offset }));
+
+    if (!isSearching() && !isCoverTaken && entries.length) {
+        setCover(entries[0].post, entries[0].index);
+        isCoverTaken = true;
+        entries = entries.slice(1);
+    }
+
+    boardList.innerHTML += entries
+        .map(({ post, index }) => BoardItem(toBoardItemInput(post), index))
         .join('');
 
-    boardList.innerHTML += itemsHtml;
+    setRedPanel();
 };
 
 // 빈 화면은 다음 행동으로의 초대. 검색 결과 없음과 아직 아무것도 없음은 다른 상황이다.
@@ -91,13 +185,13 @@ const setEmptyState = () => {
     boardList.innerHTML = keyword
         ? `
         <div class="emptyState">
-            <p>'${escapeHtml(keyword)}'에 해당하는 사진이 없습니다.<br />다른 검색어로 찾아보세요.</p>
+            <p>'${escapeHtml(keyword)}'에 해당하는<br />사진이 없습니다</p>
         </div>
     `
         : `
         <div class="emptyState">
-            <p>아직 올라온 사진이 없습니다.</p>
-            <a href="/html/board-write.html">첫 사진 올리기</a>
+            <p>아직 올라온<br />사진이 없습니다</p>
+            <a href="/html/board-write.html">첫 사진 올리기 →</a>
         </div>
     `;
 };
@@ -109,24 +203,40 @@ const setErrorState = () => {
 
     boardList.innerHTML = `
         <div class="emptyState">
-            <p>사진을 불러오지 못했습니다.<br />네트워크 연결을 확인한 뒤 다시 시도해주세요.</p>
-            <button type="button" id="retryLoad">다시 시도</button>
+            <p>사진을 불러오지<br />못했습니다</p>
+            <button type="button" id="retryLoad">다시 시도 →</button>
         </div>
     `;
 
     const retryButton = document.querySelector('#retryLoad');
     if (retryButton) {
-        retryButton.addEventListener('click', () =>
-            loadBoardItems({ reset: true }),
-        );
+        retryButton.addEventListener('click', () => loadBoardItems({ reset: true }));
     }
 };
 
 const resetBoardList = () => {
     const boardList = document.querySelector('.boardList');
-    if (boardList) {
-        boardList.innerHTML = '';
+    if (boardList) boardList.innerHTML = '';
+
+    loadedPosts = [];
+    isCoverTaken = false;
+
+    const cover = document.querySelector('.cover');
+    if (cover) cover.classList.add('isHidden');
+
+    const panel = document.querySelector('.redPanel');
+    if (panel) panel.classList.add('isHidden');
+};
+
+const getBoardItem = async (cursorValue = 0, sizeValue = ITEMS_PER_LOAD) => {
+    const result =
+        currentKeyword.trim() === ''
+            ? await getPosts(cursorValue, sizeValue)
+            : await searchPosts(currentKeyword, cursorValue, sizeValue, currentSort);
+    if (!result.ok) {
+        throw new Error('Failed to load post list.');
     }
+    return result.data;
 };
 
 const loadBoardItems = async ({ reset = false } = {}) => {
@@ -172,8 +282,7 @@ const updateMoreVisibility = () => {
 
 const addMoreEvent = () => {
     const moreButton = document.querySelector('#feedMore');
-    if (!moreButton) return;
-    moreButton.addEventListener('click', () => loadBoardItems());
+    if (moreButton) moreButton.addEventListener('click', () => loadBoardItems());
 };
 
 const addSearchEvent = () => {
@@ -208,7 +317,7 @@ const addSortEvent = () => {
 
     sortSelect.addEventListener('change', async () => {
         currentSort = sortSelect.value || DEFAULT_SORT;
-        if (currentKeyword.trim().length === 0) return;
+        if (!isSearching()) return;
         await loadBoardItems({ reset: true });
     });
 };
@@ -224,6 +333,12 @@ const addInfinityScrollEvent = () => {
     });
 };
 
+// 헤더는 지면(.wrap) 안쪽 맨 위에 놓인다. 표지의 라벨 줄이라 고정하지 않는다.
+const mountHeader = profileImage => {
+    const host = document.querySelector('.wrap') || document.body;
+    prependChild(host, Header(profileImage));
+};
+
 const init = async () => {
     try {
         const response = await authCheck();
@@ -233,12 +348,9 @@ const init = async () => {
             return;
         }
 
-        const profileImageUrl = resolveImageUrl(
-            data.data.profile_image_url,
-            DEFAULT_PROFILE_IMAGE,
+        mountHeader(
+            resolveImageUrl(data.data.profile_image_url, DEFAULT_PROFILE_IMAGE),
         );
-
-        prependChild(document.body, Header(profileImageUrl));
 
         updateSortVisibility();
         await loadBoardItems({ reset: true });
@@ -250,9 +362,7 @@ const init = async () => {
     } catch (error) {
         console.error('Initialization failed:', error);
         // 초기화가 실패해도 빈 화면으로 두지 않는다. 무엇이 잘못됐는지 보여준다.
-        if (!document.querySelector('header')) {
-            prependChild(document.body, Header());
-        }
+        if (!document.querySelector('header')) mountHeader(null);
         setErrorState();
     }
 };

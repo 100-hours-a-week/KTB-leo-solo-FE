@@ -122,14 +122,22 @@ const CommentItem = (data, postId, postAuthorNickname = null) => {
     h3.textContent = data.author ? data.author.nickname : '';
     infoDiv.appendChild(h3);
 
+    if (writtenByPhotoAuthor) {
+        const authorTag = document.createElement('span');
+        authorTag.className = 'authorTag';
+        authorTag.textContent = 'Author';
+        infoDiv.appendChild(authorTag);
+    }
+
     const h4 = document.createElement('h4');
     const date = new Date(data.created_at);
-    const formattedDate = `${date.getFullYear()}-${padTo2Digits(date.getMonth() + 1)}-${padTo2Digits(date.getDate())} ${padTo2Digits(date.getHours())}:${padTo2Digits(date.getMinutes())}:${padTo2Digits(date.getSeconds())}`;
+    const formattedDate = `${date.getFullYear()}.${padTo2Digits(date.getMonth() + 1)}.${padTo2Digits(date.getDate())} ${padTo2Digits(date.getHours())}:${padTo2Digits(date.getMinutes())}`;
     h4.textContent = formattedDate;
     infoDiv.appendChild(h4);
 
     if (data.is_author) {
         const buttonWrap = document.createElement('span');
+        buttonWrap.className = 'actions';
 
         const deleteButton = document.createElement('button');
         deleteButton.textContent = '삭제';

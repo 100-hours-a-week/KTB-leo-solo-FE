@@ -265,7 +265,7 @@ const init = async () => {
         DEFAULT_PROFILE_IMAGE,
     );
 
-    prependChild(document.body, Header(profileImage));
+    prependChild(document.querySelector('.wrap') || document.body, Header(profileImage));
 
     if (modifyId) {
         isModifyMode = true;

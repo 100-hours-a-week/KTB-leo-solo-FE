@@ -3,39 +3,64 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f5f4" />
+    <meta name="theme-color" content="#ffffff" />
     <script src="/config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Archivo+Black&family=Space+Mono:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="../css/index.css" crossorigin="anonymous" />
     <title>Leo Photos</title>
 </head>
 <body>
-<section class="wrap feedPage">
-    <section class="feedMasthead">
-        <h2>새로 올라온 사진</h2>
-        <p class="mastheadDate" id="mastheadDate"></p>
+<div class="wrap feedPage">
+    <span class="trim isLeft" aria-hidden="true"></span>
+    <span class="trim isRight" aria-hidden="true"></span>
+
+    <!-- header 는 component/header/header.js 가 이 안 맨 앞에 붙인다 -->
+
+    <section class="cover isHidden" aria-label="오늘의 한 장">
+        <span class="coverRail isLeft"></span>
+        <span class="coverRail isRight"></span>
+
+        <div class="coverKicker">
+            <span>오늘의 한 장</span>
+            <span>Today</span>
+            <span class="isMuted"></span>
+        </div>
+
+        <a class="coverPhoto" href="#">
+            <img class="photo" src="" alt="" />
+            <img class="coverPhotoInset" src="" alt="" />
+        </a>
+
+        <a class="coverTitle" href="#"></a>
+
+        <div class="coverLead">
+            <p></p>
+            <div class="coverMeta">
+                <span class="isName"></span>
+                <span class="coverLikes"></span>
+                <span class="coverComments"></span>
+                <span>→</span>
+            </div>
+        </div>
     </section>
 
-    <section class="feedTop">
+    <!-- 시안에 검색 UI 가 없어 같은 라벨 규칙(모노 10px 대문자)에 맞춰 넣었다 -->
+    <section class="feedTools">
         <div class="searchBox">
-            <svg class="searchIcon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-                <line x1="16.65" y1="16.65" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></line>
-            </svg>
             <input
                 id="searchInput"
                 class="searchInput"
                 type="text"
-                placeholder="제목, 내용, 작성자 검색"
+                placeholder="제목 · 내용 · 작성자"
                 aria-label="게시글 검색"
                 minlength="2"
             />
-            <button class="searchButton" type="button" aria-label="검색">검색</button>
+            <button class="searchButton" type="button">Search</button>
         </div>
         <div class="sortRow isHidden" id="searchSortRow" aria-hidden="true">
             <select id="searchSortSelect" class="sortSelect" aria-label="검색 정렬">
@@ -43,32 +68,27 @@
                 <option value="relevance">정확도순</option>
             </select>
         </div>
-        <a href="./board-write.html" id="writeLink">
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
-                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
-            </svg>
-            사진 올리기
-        </a>
     </section>
 
-    <section class="boardList" aria-label="사진 게시글 목록"></section>
+    <div class="boardList" aria-label="사진 게시글 목록"></div>
+</div>
 
-    <footer class="feedFooter">
-        <span>Leo Photos</span>
-        <button type="button" id="feedMore" class="isHidden">더 보기</button>
-    </footer>
+<section class="redPanel isHidden" aria-label="많이 담긴 사진">
+    <div class="redPanelInner">
+        <div class="redPanelHead">
+            <span>많이 담긴 사진</span>
+            <span>Most liked</span>
+            <span class="redPanelCount"></span>
+        </div>
+        <div class="redPanelGrid"></div>
+        <div class="redPanelFoot">
+            <span>Leo Photos</span>
+            <button type="button" id="feedMore" class="isHidden">더 보기 →</button>
+        </div>
+    </div>
 </section>
+
 <div class="background"></div>
 </body>
-<script>
-    (() => {
-        const today = new Date();
-        const weekday = ['일', '월', '화', '수', '목', '금', '토'][today.getDay()];
-        const pad = n => String(n).padStart(2, '0');
-        document.getElementById('mastheadDate').textContent =
-            `${today.getFullYear()}.${pad(today.getMonth() + 1)}.${pad(today.getDate())} (${weekday})`;
-    })();
-</script>
 <script src="../js/index.js" type="module"></script>
 </html>

@@ -299,7 +299,7 @@ const observeSignupData = () => {
 
 const init = async () => {
     await authCheckReverse();
-    prependChild(document.body, Header());
+    prependChild(document.querySelector('.wrap') || document.body, Header());
     observeSignupData();
     addEventForInputElements();
     signupClick();

@@ -3,7 +3,7 @@ import { getServerUrl, padTo2Digits } from '../../utils/function.js';
 const BOARD_LIST_PATH = '/html/index.html';
 const WRITE_PATH = '/html/board-write.html';
 
-// 현재 보고 있는 페이지가 게시글 목록(메인) 페이지인지 확인
+// 현재 보고 있는 페이지가 게시글 목록(표지) 페이지인지 확인
 const isBoardListPage = () => {
     const path = location.pathname.replace(/\/+$/, '') || '/';
     return path === '/' || path === BOARD_LIST_PATH;
@@ -12,49 +12,6 @@ const isBoardListPage = () => {
 const today = () => {
     const now = new Date();
     return `${now.getFullYear()}.${padTo2Digits(now.getMonth() + 1)}.${padTo2Digits(now.getDate())}`;
-};
-
-/*
- * 좌측 단. 피드에서는 오늘 날짜, 그 밖에서는 목록으로 돌아가는 활자.
- * 비로그인 상태에서는 목록이 인증에 막혀 되돌아오므로 비워 둔다.
- */
-const headerLeft = canGoToList => {
-    const wrap = document.createElement('div');
-    wrap.classList.add('headerLeft');
-
-    if (isBoardListPage()) {
-        wrap.textContent = today();
-        return wrap;
-    }
-
-    if (canGoToList) {
-        const link = document.createElement('a');
-        link.classList.add('toList');
-        link.href = BOARD_LIST_PATH;
-        link.textContent = '← Index';
-        link.setAttribute('aria-label', '게시글 목록으로 이동');
-        wrap.appendChild(link);
-    }
-
-    return wrap;
-};
-
-// 워드마크. 목록 페이지에서는 현재 위치라서 링크가 아닌 표식으로 둔다.
-const wordmark = canGoToList => {
-    const onList = isBoardListPage();
-    const isLink = canGoToList && !onList;
-    const element = document.createElement(isLink ? 'a' : 'span');
-
-    element.classList.add('wordmark');
-    element.textContent = 'LEO PHOTOS';
-
-    if (isLink) {
-        element.href = BOARD_LIST_PATH;
-    } else if (onList) {
-        element.setAttribute('aria-current', 'page');
-    }
-
-    return element;
 };
 
 const headerDropdownMenu = () => {
@@ -82,56 +39,86 @@ const headerDropdownMenu = () => {
     });
 
     wrap.classList.add('drop');
-
-    wrap.appendChild(modifyInfoLink);
-    wrap.appendChild(modifyPasswordLink);
-    wrap.appendChild(logoutLink);
+    wrap.append(modifyInfoLink, modifyPasswordLink, logoutLink);
 
     return wrap;
 };
 
-// 우측 단. 사진 올리기와 내 프로필.
 const headerRight = profileImage => {
-    const wrap = document.createElement('div');
+    const wrap = document.createElement('span');
     wrap.classList.add('profile');
 
     const writeLink = document.createElement('a');
-    writeLink.classList.add('headerWrite');
     writeLink.href = WRITE_PATH;
     writeLink.textContent = '사진 올리기';
 
-    const profileElement = document.createElement('img');
-    profileElement.classList.add('profile');
-    profileElement.loading = 'eager';
-    profileElement.alt = '내 프로필';
-    profileElement.src = profileImage;
+    const avatar = document.createElement('img');
+    avatar.loading = 'eager';
+    avatar.alt = '프로필';
+    avatar.src = profileImage;
 
     const drop = headerDropdownMenu();
     drop.classList.add('none');
 
-    profileElement.addEventListener('click', e => {
+    avatar.addEventListener('click', event => {
         drop.classList.toggle('none');
-        e.stopPropagation();
+        event.stopPropagation();
     });
 
-    wrap.appendChild(writeLink);
-    wrap.appendChild(profileElement);
-    wrap.appendChild(drop);
-
+    wrap.append(writeLink, avatar, drop);
     return wrap;
 };
 
 /*
- * 매거진 판본 헤더는 3분할이다.
- * 좌: 날짜 또는 ← Index / 중앙: 워드마크 / 우: 사진 올리기 + 프로필.
- * 현재 위치를 알리는 표제는 쓰지 않는다. 각 페이지가 스스로 제목을 갖는다.
+ * 표지의 라벨 줄. 고정하지 않는다 — 잡지 표지에는 떠 있는 내비게이션이 없다.
+ *
+ * 표지(피드) : 서비스명 2줄 · 날짜/도시 2줄 · 사진 올리기 + 프로필
+ * 그 밖의 화면 : ← Index · (호출 측이 채우는 중앙 라벨) · 사진 올리기 + 프로필
+ *
+ * 중앙 라벨은 상세에서 'No.001 / 9' 처럼 나중에야 값이 정해지므로 비워 둔 채 만들고,
+ * board.js 가 .headerCenter 를 찾아 채운다.
  */
 const Header = (profileImage = null) => {
     const isLoggedIn = Boolean(profileImage);
-    const headerElement = document.createElement('header');
+    const onCover = isBoardListPage();
 
-    headerElement.appendChild(headerLeft(isLoggedIn));
-    headerElement.appendChild(wordmark(isLoggedIn));
+    const headerElement = document.createElement('header');
+    if (!onCover) headerElement.classList.add('isDetail');
+
+    const center = document.createElement('span');
+    center.classList.add('headerCenter');
+
+    if (onCover) {
+        const left = document.createElement('span');
+        left.classList.add('headerLeft');
+        left.append(
+            document.createTextNode('Leo Photos'),
+            document.createElement('br'),
+            '사진 커뮤니티',
+        );
+        headerElement.appendChild(left);
+
+        center.append(
+            document.createTextNode(today()),
+            document.createElement('br'),
+            'Seoul',
+        );
+    } else if (isLoggedIn) {
+        const back = document.createElement('a');
+        back.classList.add('toList');
+        back.href = BOARD_LIST_PATH;
+        back.textContent = '← Index';
+        back.setAttribute('aria-label', '게시글 목록으로 이동');
+        headerElement.appendChild(back);
+    } else {
+        // 비로그인 화면에서는 목록이 인증에 막혀 되돌아오므로 표식만 남긴다
+        const left = document.createElement('span');
+        left.classList.add('headerLeft');
+        left.textContent = 'Leo Photos';
+        headerElement.appendChild(left);
+    }
+
+    headerElement.appendChild(center);
     if (isLoggedIn) headerElement.appendChild(headerRight(profileImage));
 
     return headerElement;

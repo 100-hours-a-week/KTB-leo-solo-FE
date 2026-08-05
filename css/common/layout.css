@@ -1,63 +1,49 @@
 @import url('../../component/dialog/dialog.css');
 
 /*
- * Leo Photos — 「인화 매거진」
+ * Leo Photos — 「그래픽 매거진」
  *
- * 기존 「인화」 시스템(카드 없음 · 헤어라인 · 사진만 무게를 갖는다)을 유지하되,
- * 표제 활자를 명조로 올리고 여백을 크게 벌린 편집 지면 판본.
- *
- * 변경점 요약
- *  - --font-serif 추가: 제목 계열 전부 명조. 본문·라벨은 그대로 산세리프/모노.
- *  - --content-width 1320px -> 1180px (지면 폭을 좁혀 여백을 만든다)
- *  - --ink-body 추가: 상세 본문 전용 잉크(#3c3f43). 본문이 캡션보다 진하다.
- *  - 상세의 어두운 우물(--well)은 매거진 판본에서 쓰지 않는다. 사진은 지면에 직접 놓인다.
+ * 흰 지면 · 큰 활자 · 붉은 강조 하나. 잡지 표지의 문법을 그대로 쓴다.
+ *  - 배경은 순백. 카드도 그림자도 없다. 구조는 여백과 활자 크기로만 만든다.
+ *  - 제목은 Black Han Sans(한글) / Archivo Black(라틴). 웹에서 가장 굵은 자리.
+ *  - 라벨·수치·바이라인은 전부 Space Mono 대문자 + 넓은 자간. 한글 라벨도 이 규칙을 따른다
+ *    (신문 판본과 달리 여기서는 라벨이 짧은 명사구여서 트래킹이 문제되지 않는다).
+ *  - 붉은색 #d4231f는 강조 하나뿐. 제목·일련번호·좋아요·하단 패널에만 쓴다.
  */
 
 :root {
     /* 지면 */
-    --ground: #f5f5f4;
-    --ground-sunk: #eaeae8;
+    --ground: #ffffff;
+    --ground-sunk: #f1efeb;   /* 이미지 로딩 자리 */
     --panel: #ffffff;
-    --well: #131416;
 
     /* 잉크 */
-    --ink: #16171a;
-    --ink-body: #3c3f43;
-    --ink-2: #55585b;
-    --ink-3: #6f7275;
+    --ink: #17161a;
+    --ink-2: #3a3833;
+    --ink-3: #8c8880;
+    --rule: #cbc7bf;
+    --rule-strong: #17161a;
 
-    /* 괘선 */
-    --rule: #e4e4e2;
-    --rule-strong: #cfd0ce;
+    /* 강조 — 이 시스템의 유일한 색 */
+    --accent: #d4231f;
+    --on-accent: #f7f2ec;
 
-    /* 표시 — 좋아요에만 나타나는 유일한 색 */
-    --mark: #d8382e;
+    --float: 0 12px 32px rgba(23, 22, 26, 0.14), 0 2px 6px rgba(23, 22, 26, 0.08);
 
-    --float: 0 12px 32px rgba(22, 23, 26, 0.16), 0 2px 6px rgba(22, 23, 26, 0.08);
+    --font-display: 'Black Han Sans', 'Archivo Black', sans-serif;
+    --font-sans: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --font-serif: 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
-    --font-sans: 'IBM Plex Sans KR', system-ui, -apple-system, BlinkMacSystemFont,
-        'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-    --content-width: 1180px;
-    --header-height: 68px;
+    --content-width: 1320px;
+    --edge: 34px;             /* 지면 안쪽 여백 — 세로쓰기 라벨이 이 바깥에 붙는다 */
 
     color-scheme: light;
     font-family: var(--font-sans);
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    text-decoration: none;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; text-decoration: none; box-sizing: border-box; }
 
-html {
-    min-height: 100%;
-    background: var(--ground);
-}
+html { min-height: 100%; background: var(--ground); }
 
 body {
     min-height: 100vh;
@@ -69,11 +55,9 @@ body {
 }
 
 .wrap {
-    width: min(100% - 56px, var(--content-width));
-    min-height: 100vh;
+    position: relative;
+    width: min(100% - 40px, var(--content-width));
     margin: 0 auto;
-    padding-top: calc(var(--header-height) + 74px);
-    padding-bottom: 110px;
 }
 
 .background { display: none; }
@@ -82,14 +66,25 @@ button, input, textarea, select { font-family: inherit; }
 button { border: 0; color: inherit; }
 img { display: block; }
 
-/* 모노는 기계의 말: 날짜·수치·라벨. 명조는 표제. 산세리프는 본문. */
-.eyebrow {
+/* 모든 소자 라벨의 기본형 */
+.label {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 400;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ink-3);
+}
+
+.label.isStrong { font-weight: 700; color: var(--ink); }
+.label.isAccent { font-weight: 700; color: var(--accent); }
+
+/* 사진 공통 — 잡지 인쇄 톤 */
+.photo {
+    display: block;
+    width: 100%;
+    background: var(--ground-sunk);
+    filter: contrast(1.05) saturate(0.92);
 }
 
 .hidden, .isHidden, .none { display: none !important; }
@@ -104,8 +99,8 @@ img { display: block; }
     border: 0;
 }
 
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-::selection { background: var(--ink); color: var(--panel); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

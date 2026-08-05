@@ -272,7 +272,7 @@ const init = () => {
     const profileImage =
         resolveImageUrl(authData.data.profile_image_url, DEFAULT_PROFILE_IMAGE);
 
-    prependChild(document.body, Header(profileImage));
+    prependChild(document.querySelector('.wrap') || document.body, Header(profileImage));
     setData(authData.data);
     observeData();
     addEvent();
