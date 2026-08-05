@@ -370,3 +370,9 @@
     .boardList { grid-template-columns: repeat(2, 1fr); }
     .redPanelGrid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/*
+ * 그리드 아래 여백은 .loadMore 가 맡는데, 다 불러오면 isDone 으로 사라진다.
+ * 그때 푸터 괘선이 마지막 카드에 붙어버리므로 같은 크기를 푸터가 대신 받는다.
+ */
+.loadMore.isDone + .feedFooter { margin-top: 70px; }
