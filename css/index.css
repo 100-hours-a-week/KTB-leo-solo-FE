@@ -156,6 +156,11 @@
 /* ---- 붉은 패널 ---- */
 
 .redPanel {
+    /*
+     * 패널이 그리드 위로 올라오면서, 예전에 .boardList 의 padding-top 이 맡던
+     * 검색 줄과의 사이 여백이 비었다. 괘선 바로 아래 색면이 붙어 한 덩어리로 보인다.
+     */
+    margin-top: 56px;
     background: var(--accent);
     color: var(--on-accent);
 }
