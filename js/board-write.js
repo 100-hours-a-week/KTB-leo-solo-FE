@@ -261,37 +261,40 @@ const setModifyData = data => {
 
 
 const init = async () => {
-    const dataResponse = await authCheck();
-    const data = await dataResponse.json();
-    const modifyId = checkModifyMode();
+    try {
+        const dataResponse = await authCheck();
+        const data = await dataResponse.json();
+        const modifyId = checkModifyMode();
 
-    const profileImage = resolveImageUrl(
-        data.data.profile_image_url,
-        DEFAULT_PROFILE_IMAGE,
-    );
+        const profileImage = resolveImageUrl(
+            data.data.profile_image_url,
+            DEFAULT_PROFILE_IMAGE,
+        );
 
-    prependChild(document.querySelector('.writeInner') || document.body, Header(profileImage));
+        prependChild(document.querySelector('.writeInner') || document.body, Header(profileImage));
 
-    if (modifyId) {
-        isModifyMode = true;
-        modifyData = await getBoardModifyData(modifyId);
+        if (modifyId) {
+            isModifyMode = true;
+            modifyData = await getBoardModifyData(modifyId);
 
-        if (!modifyData.is_author) {
-            Dialog(
-                '수정할 수 없습니다',
-                '내가 올린 사진만 수정할 수 있습니다.',
-                () => {
-                    window.location.href = '/html/index.html';
-                },
-                { notice: true, confirmLabel: '목록으로' },
-            );
-        } else {
-            setModifyData(modifyData);
+            if (!modifyData.is_author) {
+                Dialog(
+                    '수정할 수 없습니다',
+                    '내가 올린 사진만 수정할 수 있습니다.',
+                    () => {
+                        window.location.href = '/html/index.html';
+                    },
+                    { notice: true, confirmLabel: '목록으로' },
+                );
+            } else {
+                setModifyData(modifyData);
+            }
         }
+
+        observeSignupData();
+        addEvent();
+    } catch (error) {
+        console.error('Initialization failed:', error);
     }
-
-    observeSignupData();
-    addEvent();
 };
-
 init();

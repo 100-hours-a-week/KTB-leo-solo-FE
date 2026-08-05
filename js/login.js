@@ -120,10 +120,13 @@ const lottieAnimation = type => {
 };
 
 const init = async () => {
-    await authCheckReverse();
-    observeSignupData();
-    eventSet();
-    localStorage.clear();
+    try {
+        await authCheckReverse();
+        observeSignupData();
+        eventSet();
+        localStorage.clear();
+    } catch (error) {
+        console.error('Initialization failed:', error);
+    }
 };
-
 init();

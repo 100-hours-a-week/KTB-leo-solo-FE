@@ -296,10 +296,13 @@ const observeSignupData = () => {
 };
 
 const init = async () => {
-    await authCheckReverse();
-    observeSignupData();
-    addEventForInputElements();
-    signupClick();
+    try {
+        await authCheckReverse();
+        observeSignupData();
+        addEventForInputElements();
+        signupClick();
+    } catch (error) {
+        console.error('Initialization failed:', error);
+    }
 };
-
 init();
