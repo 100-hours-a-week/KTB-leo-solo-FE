@@ -419,10 +419,9 @@ const addSortEvent = () => {
     });
 };
 
-// 헤더는 지면(.wrap) 안쪽 맨 위에 놓인다. 표지의 라벨 줄이라 고정하지 않는다.
+// 헤더는 지면 컨테이너 바깥에 둔다. 안에 두면 그 컨테이너를 벗어나는 순간 붙기를 멈춘다.
 const mountHeader = profileImage => {
-    const host = document.querySelector('.wrap') || document.body;
-    prependChild(host, Header(profileImage));
+    prependChild(document.body, Header(profileImage));
 };
 
 const init = async () => {

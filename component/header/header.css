@@ -3,12 +3,21 @@
  * 잡지 표지에는 떠 있는 내비게이션이 없다.
  */
 header {
-    position: static;
+    /*
+     * 표지에서는 지면 맨 위에 얹힌 라벨 줄 그대로다.
+     * 스크롤해 내려가면 그 자리에 붙어 남는다 — 무한 스크롤에서 올리기·목록으로
+     * 돌아갈 길이 사라지지 않도록. 표지 위를 떠다니지는 않는다(처음엔 제자리다).
+     */
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: min(100% - 40px, var(--content-width));
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 18px var(--edge) 0;
+    padding: 18px var(--edge);
     white-space: nowrap;
     font-family: var(--font-mono);
     font-size: 10px;
@@ -48,10 +57,21 @@ header > .profile {
     gap: 12px;
 }
 
+/*
+ * 사진 올리기 — 이 화면의 주 동작이다.
+ * 라벨 줄의 다른 글자와 같은 무게로 두면 묻힌다. 이 시스템에서 주 동작은 붉은색이므로
+ * (form.css 의 .btnPrimary 와 같은 규칙) 색과 굵기로만 우선순위를 준다. 상자는 만들지 않는다.
+ */
 header .profile > a,
-header .profile > span { color: inherit; cursor: pointer; transition: color 0.15s ease; }
+header .profile > span {
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
 header .profile > a:hover,
-header .profile > span:hover { color: var(--accent); }
+header .profile > span:hover { opacity: 0.7; }
 
 header .profile img {
     width: 24px;
@@ -89,3 +109,18 @@ header .drop a {
 }
 
 header .drop a:hover { background: var(--accent); color: var(--on-accent); }
+
+/*
+ * 붙은 뒤에는 아래 내용이 비쳐 보이면 안 되므로 지면색을 깐다.
+ * 색면은 화면 전폭이어야 해서 ::before 로 좌우를 넘겨 그린다.
+ */
+header.isPinned::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: var(--ground);
+    border-bottom: 1px solid var(--rule);
+}
+
+header.isDetail { padding: 18px 0; }

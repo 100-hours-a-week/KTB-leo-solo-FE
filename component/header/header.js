@@ -69,8 +69,19 @@ const headerRight = profileImage => {
     return wrap;
 };
 
+// 제자리에서 벗어나 붙는 순간부터 배경을 깐다.
+const watchPinned = headerElement => {
+    const sync = () => {
+        headerElement.classList.toggle('isPinned', window.scrollY > 4);
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+};
+
 /*
- * 표지의 라벨 줄. 고정하지 않는다 — 잡지 표지에는 떠 있는 내비게이션이 없다.
+ * 표지의 라벨 줄.
+ * 처음에는 지면 맨 위 제자리에 얹혀 있고, 스크롤해 내려가면 그 자리에 붙어 남는다.
+ * 표지 위를 떠다니지는 않되, 무한 스크롤에서 올리기·목록으로 돌아갈 길이 사라지지 않게 한다.
  *
  * 표지(피드) : 서비스명 2줄 · 날짜/도시 2줄 · 사진 올리기 + 프로필
  * 그 밖의 화면 : ← Index · (호출 측이 채우는 중앙 라벨) · 사진 올리기 + 프로필
@@ -120,6 +131,8 @@ const Header = (profileImage = null) => {
 
     headerElement.appendChild(center);
     if (isLoggedIn) headerElement.appendChild(headerRight(profileImage));
+
+    watchPinned(headerElement);
 
     return headerElement;
 };

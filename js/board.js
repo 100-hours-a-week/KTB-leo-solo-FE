@@ -355,7 +355,7 @@ const init = async () => {
 
         // 헤더는 지면 안쪽 맨 위. 고정하지 않는다.
         prependChild(
-            document.querySelector('.detailInner') || document.body,
+            document.body,
             Header(resolveImageUrl(myInfo.profile_image_url, DEFAULT_PROFILE_IMAGE)),
         );
 

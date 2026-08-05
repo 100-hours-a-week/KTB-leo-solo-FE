@@ -271,7 +271,7 @@ const init = async () => {
             DEFAULT_PROFILE_IMAGE,
         );
 
-        prependChild(document.querySelector('.writeInner') || document.body, Header(profileImage));
+        prependChild(document.body, Header(profileImage));
 
         if (modifyId) {
             isModifyMode = true;
