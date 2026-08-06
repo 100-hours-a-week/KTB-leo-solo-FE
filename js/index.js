@@ -34,6 +34,38 @@ let autoObserver = null;
 
 const isSearching = () => currentKeyword.trim().length > 0;
 
+/*
+ * 검색은 주소에 남는다.
+ * 남기지 않으면 히스토리에 항목이 생기지 않아, 검색 결과에서 '뒤로'가
+ * 검색 취소가 아니라 이 페이지를 떠나는 동작이 된다(직전 문서가 로그인이면 거기로 빠진다).
+ * 덤으로 새로고침·공유에도 검색 상태가 유지된다.
+ */
+const readStateFromUrl = () => {
+    const params = new URLSearchParams(location.search);
+    currentKeyword = (params.get('keyword') || '').trim();
+    currentSort = params.get('sort') || DEFAULT_SORT;
+};
+
+const writeStateToUrl = ({ replace = false } = {}) => {
+    const params = new URLSearchParams();
+    if (isSearching()) {
+        params.set('keyword', currentKeyword.trim());
+        if (currentSort !== DEFAULT_SORT) params.set('sort', currentSort);
+    }
+    const query = params.toString();
+    const url = query ? `${location.pathname}?${query}` : location.pathname;
+    history[replace ? 'replaceState' : 'pushState']({ keyword: currentKeyword }, '', url);
+};
+
+// 주소가 바뀌었을 때 입력칸·정렬을 그 상태로 되돌린다
+const syncControlsFromState = () => {
+    const searchInput = document.querySelector('.searchInput');
+    if (searchInput) searchInput.value = currentKeyword;
+
+    const sortSelect = document.querySelector('#searchSortSelect');
+    if (sortSelect) sortSelect.value = currentSort;
+};
+
 const frameNo = index => `No.${String(index + 1).padStart(3, '0')}`;
 
 const shortDate = value => {
@@ -83,9 +115,9 @@ const updateSearchStatus = () => {
 };
 
 const clearSearch = async () => {
-    const searchInput = document.querySelector('.searchInput');
-    if (searchInput) searchInput.value = '';
     currentKeyword = '';
+    writeStateToUrl();
+    syncControlsFromState();
     updateSearchStatus();
     await loadBoardItems({ reset: true });
 };
@@ -381,6 +413,15 @@ const addMoreEvent = () => {
     if (moreButton) moreButton.addEventListener('click', () => loadBoardItems());
 };
 
+// 뒤로/앞으로 누르면 그 시점의 검색 상태로 되돌린다.
+const addHistoryEvent = () => {
+    window.addEventListener('popstate', async () => {
+        readStateFromUrl();
+        syncControlsFromState();
+        await loadBoardItems({ reset: true });
+    });
+};
+
 const addSearchEvent = () => {
     const searchInput = document.querySelector('.searchInput');
     const searchSubmit = document.querySelector('.searchSubmit');
@@ -393,7 +434,9 @@ const addSearchEvent = () => {
             Dialog('검색어가 짧습니다', '두 글자 이상 입력해 주세요.');
             return;
         }
+        if (trimmedKeyword === currentKeyword) return;
         currentKeyword = trimmedKeyword;
+        writeStateToUrl();
         await loadBoardItems({ reset: true });
     };
 
@@ -415,6 +458,7 @@ const addSortEvent = () => {
     sortSelect.addEventListener('change', async () => {
         currentSort = sortSelect.value || DEFAULT_SORT;
         if (!isSearching()) return;
+        writeStateToUrl({ replace: true });
         await loadBoardItems({ reset: true });
     });
 };
@@ -437,12 +481,16 @@ const init = async () => {
             resolveImageUrl(data.data.profile_image_url, DEFAULT_PROFILE_IMAGE),
         );
 
+        readStateFromUrl();
+        syncControlsFromState();
+        writeStateToUrl({ replace: true });
         updateSearchStatus();
         await loadBoardItems({ reset: true });
 
         addSearchEvent();
         addSortEvent();
         addMoreEvent();
+        addHistoryEvent();
     } catch (error) {
         console.error('Initialization failed:', error);
         // 초기화가 실패해도 빈 화면으로 두지 않는다. 무엇이 잘못됐는지 보여준다.
