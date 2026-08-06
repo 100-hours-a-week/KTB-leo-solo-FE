@@ -12,12 +12,23 @@
 
 /* ---- 표지 ---- */
 
+/*
+ * 표지 — 높이를 못 박지 않는다.
+ *
+ * 사진을 absolute로 띄우고 min-height를 고정하면 두 가지가 동시에 깨진다:
+ * 글이 짧으면 아래에 허공이 남고, 사진이 크면 아래 패널을 덮는다.
+ * 그래서 사진을 2단 그리드 안에 넣어 표지 높이가 사진을 따라가게 한다.
+ * 제목과의 겹침은 음수 마진으로 유지한다 — 이 겹침이 이 디자인의 정체다.
+ */
 .cover {
+    /* 좌우 세로쓰기 라벨(.coverRail)이 absolute 라 기준점이 필요하다 */
     position: relative;
-    /* 아래 .coverPhoto가 absolute라 표지 높이에 기여하지 않는다.
-     * 사진 아래끝(126 + 420*4/3 = 686)보다 커야 붉은 패널을 침범하지 않는다. */
-    min-height: 720px;
-    padding: 58px var(--edge) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+    grid-template-rows: auto auto auto;
+    align-items: start;
+    column-gap: 0;
+    padding: 58px var(--edge) 40px;
 }
 
 /* 지면 모서리의 + 표시 — 인쇄 트림 마크 */
@@ -58,6 +69,8 @@
 .coverRail.isRight { right: 0; }
 
 .coverKicker {
+    grid-column: 1 / -1;
+    grid-row: 1;
     display: flex;
     gap: 22px;
     font-family: var(--font-mono);
@@ -79,17 +92,16 @@
  * 표지 높이에 잡히지도 않아 아래 붉은 패널까지 덮는다.
  * 그래서 폭과 높이에 각각 상한만 걸고 원본 비율은 그대로 둔다.
  */
+/* 2열 · 2행부터 세로로 걸친다. 제목이 이 위로 올라탄다(z-index) */
 .coverPhoto {
-    /*
-     * a 는 본디 인라인이다. absolute 일 때는 자동으로 블록이 되지만
-     * isSparse·좁은 화면에서 static 으로 돌아가면 인라인이 되어 width 가 통째로 무시된다.
-     * 그래서 배치와 무관하게 블록으로 못 박는다.
-     */
-    display: block;
-    position: absolute;
-    right: var(--edge);
-    top: 126px;
-    width: min(36%, 420px);
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    justify-self: end;
+    /* 튀어나온 조각(.coverPhotoInset)이 absolute 라 기준점이 필요하다.
+     * 없으면 조각이 위쪽 조상까지 거슬러 올라가 지면 좌상단에 떨어진다. */
+    position: relative;
+    width: 100%;
+    max-width: 620px;
     z-index: 0;
     line-height: 0;
 }
@@ -97,14 +109,16 @@
 /*
  * 업로드 비율을 예측할 수 없으므로 비율을 고정하지 않고 상·하한만 건다.
  * 그 사이 비율은 전부 원본 그대로 통과한다.
- *   max 560px = 표지 720px - top 126px - 아래 여백 34px  (세로 사진 폭주 방지)
+ *   max 660px = 세로 사진이 한 화면을 넘지 않는 선
  *   min 300px = 파노라마처럼 납작한 사진이 띠가 되는 것 방지
  * 두 경계에 걸릴 때만 object-fit: cover가 위쪽 기준으로 잘라낸다.
  */
-.coverPhoto img {
+/* 조각도 이 안의 img 라, 선택자를 좁히지 않으면 min-height 300px 를 함께 받아
+ * 96px 정사각이어야 할 것이 96×300 막대가 된다. 큰 사진만 노린다. */
+.coverPhoto > .photo {
     width: 100%;
     min-height: 300px;
-    max-height: 560px;
+    max-height: 660px;
     object-fit: cover;
     object-position: center top;
 }
@@ -126,9 +140,12 @@
 }
 
 .coverTitle {
+    grid-column: 1 / -1;   /* 사진 위로 걸친다 */
+    grid-row: 2;
     position: relative;
     z-index: 2;
     display: block;
+    justify-self: start;
     max-width: 90%;
     margin-top: 18px;
     font-family: var(--font-display);
@@ -141,9 +158,12 @@
 }
 
 .coverLead {
+    grid-column: 1;
+    grid-row: 3;
     position: relative;
     z-index: 3;
-    max-width: 47%;
+    align-self: start;
+    max-width: none;
     margin-top: 34px;
 }
 
@@ -307,6 +327,12 @@
 
 .feedFooter .brand { color: var(--ink); }
 
+/*
+ * 그리드 아래 여백은 .loadMore 가 맡는데, 다 불러오면 isDone 으로 사라진다.
+ * 그때 푸터 괘선이 마지막 카드에 붙어버리므로 같은 크기를 푸터가 대신 받는다.
+ */
+.loadMore.isDone + .feedFooter { margin-top: 70px; }
+
 /* 검색 결과는 표지를 감춘다 */
 .isSearching .cover { display: none; }
 
@@ -315,10 +341,9 @@
  * 표지 아래로 빈 지면이 길게 남으면 "덜 만든 화면"처럼 보인다.
  * 글이 4개 미만이면 .wrap에 isSparse를 붙여 표지 높이를 내용에 맞춘다.
  */
-.isSparse .cover { min-height: 0; padding-bottom: 40px; }
-.isSparse .coverPhoto { position: static; width: min(46%, 460px); margin: 26px 0 0 auto; }
+.isSparse .cover { padding-bottom: 30px; }
 .isSparse .coverRail { display: none; }
-.isSparse .coverTitle, .isSparse .coverLead { max-width: none; }
+.isSparse .coverTitle { max-width: none; }
 
 /* ---- 검색 줄 ----
  * 표지 아래, 그리드 위. 검색 중에는 .wrap.isSearching으로 표지가 숨어
@@ -406,16 +431,10 @@
 .isSearching .boardList { padding-top: 34px; }
 
 @media (max-width: 1080px) {
-    .cover { min-height: 0; }
-    .coverPhoto { position: static; width: 60%; margin-top: 20px; }
-    .coverTitle, .coverLead { max-width: none; }
+    .cover { grid-template-columns: minmax(0, 1fr); }
+    .coverPhoto { grid-column: 1; grid-row: auto; justify-self: stretch; max-width: none; margin-top: 20px; }
+    .coverTitle, .coverLead { grid-column: 1; grid-row: auto; max-width: none; }
     .coverRail { display: none; }
     .boardList { grid-template-columns: repeat(2, 1fr); }
     .redPanelGrid { grid-template-columns: repeat(2, 1fr); }
 }
-
-/*
- * 그리드 아래 여백은 .loadMore 가 맡는데, 다 불러오면 isDone 으로 사라진다.
- * 그때 푸터 괘선이 마지막 카드에 붙어버리므로 같은 크기를 푸터가 대신 받는다.
- */
-.loadMore.isDone + .feedFooter { margin-top: 70px; }
