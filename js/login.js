@@ -130,3 +130,17 @@ const init = async () => {
     }
 };
 init();
+
+/*
+ * 뒤로가기로 되살아난 화면은 bfcache 에서 복원돼 스크립트가 다시 돌지 않는다.
+ * 그래서 이미 로그인한 뒤에도 로그인 폼이 그대로 보여 로그아웃된 것처럼 읽힌다.
+ * 복원된 경우에만 세션을 다시 확인해 들어와 있으면 목록으로 보낸다.
+ */
+window.addEventListener('pageshow', async event => {
+    if (!event.persisted) return;
+    try {
+        await authCheckReverse();
+    } catch (error) {
+        console.error('Session recheck failed:', error);
+    }
+});
