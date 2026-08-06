@@ -19,6 +19,8 @@ const ITEMS_PER_LOAD = 12;
 const DEFAULT_SORT = 'recent';
 const COVER_LEAD_LENGTH = 84;
 const RED_PANEL_SIZE = 3;
+// 이보다 글이 적으면 표지가 곧 목록 전체다. 표지를 내용 높이에 맞춰 줄인다.
+const SPARSE_LIMIT = 4;
 
 let currentKeyword = '';
 let currentSort = DEFAULT_SORT;
@@ -124,6 +126,35 @@ const clearSearch = async () => {
 
 /* ---- 표지 ---- */
 
+/*
+ * 튀어나온 정사각 조각은 세로 사진에만 붙인다 — 가로 사진에 붙으면 붕 떠 보인다.
+ * 원본 크기는 이미지가 로드돼야 알 수 있으므로, 캐시로 이미 끝난 경우와 나눠 본다.
+ */
+const markPortrait = (photoLink, image) => {
+    const sync = () => {
+        photoLink.classList.toggle(
+            'isPortrait',
+            image.naturalWidth > 0 && image.naturalWidth < image.naturalHeight,
+        );
+    };
+
+    photoLink.classList.remove('isPortrait');
+    if (image.complete) sync();
+    else image.addEventListener('load', sync, { once: true });
+};
+
+/*
+ * 글이 적으면 표지 아래로 빈 지면이 길게 남아 '덜 만든 화면'처럼 보인다.
+ * 더 불러올 글이 없다고 확정된 뒤에만 판단한다.
+ * (isSearching 과 마찬가지로 지면이 .wrap 두 덩이라 공통 조상인 body 에 건다)
+ */
+const updateSparse = () => {
+    document.body.classList.toggle(
+        'isSparse',
+        !isSearching() && isEnd && loadedPosts.length < SPARSE_LIMIT,
+    );
+};
+
 const setCover = (post, index) => {
     const cover = document.querySelector('.cover');
     if (!cover || !post) return;
@@ -141,10 +172,12 @@ const setCover = (post, index) => {
 
     const photoLink = cover.querySelector('.coverPhoto');
     if (photoUrl) {
+        const photo = photoLink.querySelector('.photo');
         photoLink.href = href;
-        photoLink.querySelector('.photo').src = photoUrl;
-        photoLink.querySelector('.photo').alt = post.title || '';
+        photo.src = photoUrl;
+        photo.alt = post.title || '';
         photoLink.querySelector('.coverPhotoInset').src = photoUrl;
+        markPortrait(photoLink, photo);
         photoLink.classList.remove('isHidden');
     } else {
         // 사진이 없으면 빈 액자를 걸지 않는다
@@ -351,6 +384,7 @@ const loadBoardItems = async ({ reset = false } = {}) => {
         isProcessing = false;
         updateMoreVisibility();
         updateSearchStatus();
+        updateSparse();
     }
 };
 
