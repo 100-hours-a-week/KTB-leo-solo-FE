@@ -72,22 +72,50 @@
 
 /* 사진이 먼저, 제목이 그 위 */
 /*
- * 폭에 반드시 상한을 건다. 퍼센트만 주면 넓은 화면에서 3:4 높이가 무한정 자라
- * absolute라 표지 높이에 잡히지 않은 채 아래 붉은 패널을 덮는다.
- * 420px = 표지 높이 720px 안에 담기는 최대치.
+ * 표지 사진 — 비율을 강제하지 않는다.
+ *
+ * 시안은 세로 사진이었지만 실제 업로드는 가로가 더 많다.
+ * aspect-ratio: 3/4를 고정하면 가로 사진의 얼굴이 잘리고, absolute라
+ * 표지 높이에 잡히지도 않아 아래 붉은 패널까지 덮는다.
+ * 그래서 폭과 높이에 각각 상한만 걸고 원본 비율은 그대로 둔다.
  */
 .coverPhoto {
+    /*
+     * a 는 본디 인라인이다. absolute 일 때는 자동으로 블록이 되지만
+     * isSparse·좁은 화면에서 static 으로 돌아가면 인라인이 되어 width 가 통째로 무시된다.
+     * 그래서 배치와 무관하게 블록으로 못 박는다.
+     */
+    display: block;
     position: absolute;
     right: var(--edge);
     top: 126px;
     width: min(36%, 420px);
     z-index: 0;
+    line-height: 0;
 }
 
-.coverPhoto img { aspect-ratio: 3 / 4; object-fit: cover; }
+/*
+ * 업로드 비율을 예측할 수 없으므로 비율을 고정하지 않고 상·하한만 건다.
+ * 그 사이 비율은 전부 원본 그대로 통과한다.
+ *   max 560px = 표지 720px - top 126px - 아래 여백 34px  (세로 사진 폭주 방지)
+ *   min 300px = 파노라마처럼 납작한 사진이 띠가 되는 것 방지
+ * 두 경계에 걸릴 때만 object-fit: cover가 위쪽 기준으로 잘라낸다.
+ */
+.coverPhoto img {
+    width: 100%;
+    min-height: 300px;
+    max-height: 560px;
+    object-fit: cover;
+    object-position: center top;
+}
 
-/* 왼쪽 위로 튀어나온 작은 정사각 — 흰 테두리로 지면에서 띄운다 */
-.coverPhotoInset {
+/* 왼쪽 위로 튀어나온 작은 정사각 — 흰 테두리로 지면에서 띄운다.
+ * 사진이 가로면 이 조각이 붕 떠 보이므로, 사진이 세로(3:4 이하)일 때만 붙인다.
+ * 판단은 JS에서: 이미지 로드 후 naturalWidth < naturalHeight면 .coverPhoto에 isPortrait 부여. */
+.coverPhotoInset { display: none; }
+
+.coverPhoto.isPortrait .coverPhotoInset {
+    display: block;
     position: absolute;
     left: -34px;
     top: -26px;
@@ -281,6 +309,16 @@
 
 /* 검색 결과는 표지를 감춘다 */
 .isSearching .cover { display: none; }
+
+/*
+ * 글이 적을 때 — 표지가 곧 목록 전체인 상태.
+ * 표지 아래로 빈 지면이 길게 남으면 "덜 만든 화면"처럼 보인다.
+ * 글이 4개 미만이면 .wrap에 isSparse를 붙여 표지 높이를 내용에 맞춘다.
+ */
+.isSparse .cover { min-height: 0; padding-bottom: 40px; }
+.isSparse .coverPhoto { position: static; width: min(46%, 460px); margin: 26px 0 0 auto; }
+.isSparse .coverRail { display: none; }
+.isSparse .coverTitle, .isSparse .coverLead { max-width: none; }
 
 /* ---- 검색 줄 ----
  * 표지 아래, 그리드 위. 검색 중에는 .wrap.isSearching으로 표지가 숨어
